@@ -1,0 +1,40 @@
+---
+import { site } from '../config/site';
+
+type SlotKey = keyof typeof site.adsense.slots;
+
+interface Props {
+  slot: SlotKey;
+}
+
+const { slot } = Astro.props;
+const slotId = site.adsense.slots[slot];
+const slotLabel = slot.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+const isDev = import.meta.env.DEV;
+---
+
+{
+  site.adsense.enabled ? (
+    <aside
+      aria-label="광고"
+      class="my-6 flex min-h-[250px] items-center justify-center rounded-2xl border border-border bg-surface p-2 sm:min-h-[280px]"
+    >
+      <ins
+        class="adsbygoogle block w-full"
+        style="display:block"
+        data-ad-client={site.adsense.client}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  ) : isDev ? (
+    <div
+      aria-hidden="true"
+      class="my-6 flex min-h-[250px] items-center justify-center rounded-2xl border border-dashed border-border bg-surface/60 text-xs font-medium text-sub sm:min-h-[280px]"
+    >
+      AdSense 슬롯: {slotLabel}
+    </div>
+  ) : null
+}
