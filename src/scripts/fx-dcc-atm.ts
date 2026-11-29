@@ -12,6 +12,7 @@ export interface FxDccAtmInput {
   atmDeviceFeeLocal: number;
   atmCardIssuerFeeKrw: number;
   cashSpreadPercent: number;
+  locale?: 'ko' | 'en';
 }
 
 export interface FxMethodResult {
@@ -43,10 +44,12 @@ function sanitizeDecimal(raw: string): string {
 }
 
 export function calculateFxDccAtm(input: FxDccAtmInput): FxDccAtmOutput {
+  const isEn = input.locale === 'en';
   const meta = FX_CURRENCIES[input.currency];
-  const krwPer1 = input.rateKrwPerUnit / meta.perUnit;
+  // In ko: rate is KRW per meta.perUnit. In en: rate is target home currency (e.g. USD) per 100 JPY or 1 local unit
+  const homePer1 = input.rateKrwPerUnit / meta.perUnit;
 
-  const baseKrw = input.amountLocal * krwPer1;
+  const baseKrw = input.amountLocal * homePer1;
   const cardFeeKrw = baseKrw * (input.cardFeeRatePercent / 100);
   const cardTotalKrw = baseKrw + cardFeeKrw;
 
@@ -55,71 +58,78 @@ export function calculateFxDccAtm(input: FxDccAtmInput): FxDccAtmOutput {
   const dccLossKrw = hasDcc ? dccTotalKrw - baseKrw : null;
   const dccMarkupPercent = hasDcc && baseKrw > 0 ? ((dccTotalKrw - baseKrw) / baseKrw) * 100 : null;
 
-  // ATM 인출 비용 계산
-  const atmBaseKrw = input.atmAmountLocal * krwPer1;
-  const atmDeviceFeeKrw = input.atmCount * input.atmDeviceFeeLocal * krwPer1;
+  const atmBaseKrw = input.atmAmountLocal * homePer1;
+  const atmDeviceFeeKrw = input.atmCount * input.atmDeviceFeeLocal * homePer1;
   const atmIssuerFeeKrw = input.atmCount * input.atmCardIssuerFeeKrw;
   const atmTotalFeeKrw = atmDeviceFeeKrw + atmIssuerFeeKrw;
   const atmTotalKrw = atmBaseKrw + atmTotalFeeKrw;
   const atmEffectiveFeePercent = atmBaseKrw > 0 ? (atmTotalFeeKrw / atmBaseKrw) * 100 : 0;
 
-  // 결제 금액 기준 환산 비교를 위해 ATM 수수료율을 결제 금액에 비례 반영한 비교값 또는 직접 비교
-  // 단, 지시서 §6-3: ATM 총비용 = 인출액*환율/100 + 인출횟수*(880*환율/100) + 인출횟수*카드사수수료
   const cashFeeKrw = baseKrw * (input.cashSpreadPercent / 100);
   const cashTotalKrw = baseKrw + cashFeeKrw;
 
-  // 손익분기: 880엔 / 스프레드% (1회 인출 기준)
   const totalFeeInLocalPerTx =
-    input.atmDeviceFeeLocal + (krwPer1 > 0 ? input.atmCardIssuerFeeKrw / krwPer1 : 0);
+    input.atmDeviceFeeLocal + (homePer1 > 0 ? input.atmCardIssuerFeeKrw / homePer1 : 0);
   const breakEvenAtmAmountLocal =
     input.cashSpreadPercent > 0 && totalFeeInLocalPerTx > 0
       ? totalFeeInLocalPerTx / (input.cashSpreadPercent / 100)
       : null;
 
+  const unit = isEn ? ` ${input.currency}` : meta.unitLabel;
+
   const rawMethods: Omit<FxMethodResult, 'diffFromBestKrw'>[] = [
     {
       key: 'card',
-      label: '현지 통화 카드 결제',
-      subLabel: `해외이용 수수료 ${input.cardFeeRatePercent}% 기준`,
+      label: isEn ? 'Local Currency Card' : '현지 통화 카드 결제',
+      subLabel: isEn ? `FX fee ${input.cardFeeRatePercent}%` : `해외이용 수수료 ${input.cardFeeRatePercent}% 기준`,
       totalKrw: cardTotalKrw,
       feeKrw: cardFeeKrw,
-      badgeText: '권장 결제',
+      badgeText: isEn ? 'Recommended' : '권장 결제',
       badgeTone: 'success',
     },
     ...(hasDcc
       ? [
           {
             key: 'dcc' as const,
-            label: 'DCC 원화 결제',
-            subLabel: `마크업 ${formatPercent(dccMarkupPercent ?? 0, 2)}`,
+            label: isEn ? 'DCC (Home Currency)' : 'DCC 원화 결제',
+            subLabel: isEn
+              ? `Markup ${formatPercent(dccMarkupPercent ?? 0, 2, 'en')}`
+              : `마크업 ${formatPercent(dccMarkupPercent ?? 0, 2)}`,
             totalKrw: dccTotalKrw,
             feeKrw: dccLossKrw ?? 0,
-            badgeText: (dccLossKrw ?? 0) > cardFeeKrw ? 'DCC 주의' : '제시 금액',
+            badgeText: isEn
+              ? (dccLossKrw ?? 0) > cardFeeKrw ? 'Avoid DCC' : 'Offered'
+              : (dccLossKrw ?? 0) > cardFeeKrw ? 'DCC 주의' : '제시 금액',
             badgeTone: ((dccLossKrw ?? 0) > cardFeeKrw ? 'warn' : 'neutral') as 'warn' | 'neutral',
           },
         ]
       : []),
     {
       key: 'atm',
-      label: `ATM 인출 (${formatNumber(input.atmAmountLocal, 0)}${meta.unitLabel}, ${input.atmCount}회)`,
-      subLabel: `실효 수수료 ${formatPercent(atmEffectiveFeePercent, 2)}`,
+      label: isEn
+        ? `ATM (${formatNumber(input.atmAmountLocal, 0, 'en')}${unit}, ${input.atmCount}×)`
+        : `ATM 인출 (${formatNumber(input.atmAmountLocal, 0)}${unit}, ${input.atmCount}회)`,
+      subLabel: isEn
+        ? `Effective fee ${formatPercent(atmEffectiveFeePercent, 2, 'en')}`
+        : `실효 수수료 ${formatPercent(atmEffectiveFeePercent, 2)}`,
       totalKrw: atmTotalKrw,
       feeKrw: atmTotalFeeKrw,
-      badgeText: `기기 ${formatNumber(input.atmDeviceFeeLocal, 0)}${meta.unitLabel}/회`,
+      badgeText: isEn
+        ? `${formatNumber(input.atmDeviceFeeLocal, 0, 'en')}${unit}/tx`
+        : `기기 ${formatNumber(input.atmDeviceFeeLocal, 0)}${unit}/회`,
       badgeTone: atmEffectiveFeePercent > 2 ? 'warn' : 'neutral',
     },
     {
       key: 'cash',
-      label: '현금 환전',
-      subLabel: `환전 스프레드 ${input.cashSpreadPercent}%`,
+      label: isEn ? 'Cash Exchange' : '현금 환전',
+      subLabel: isEn ? `FX spread ${input.cashSpreadPercent}%` : `환전 스프레드 ${input.cashSpreadPercent}%`,
       totalKrw: cashTotalKrw,
       feeKrw: cashFeeKrw,
-      badgeText: '환전 기준',
+      badgeText: isEn ? 'Cash' : '환전 기준',
       badgeTone: 'neutral',
     },
   ];
 
-  // 결제 금액 동일 비교(card vs dcc vs cash) 기준 최저, ATM은 실효 수수료율 기준 안내
   const sameBaseMethods = rawMethods.filter((m) => m.key !== 'atm');
   const minSameBase = Math.min(...sameBaseMethods.map((m) => m.totalKrw));
 
@@ -128,9 +138,9 @@ export function calculateFxDccAtm(input: FxDccAtmInput): FxDccAtmOutput {
     diffFromBestKrw: m.key === 'atm' ? m.feeKrw : m.totalKrw - minSameBase,
   }));
 
-  const bestMethod = methods.filter((m) => m.key !== 'atm').reduce((best, cur) =>
-    cur.totalKrw < best.totalKrw ? cur : best,
-  );
+  const bestMethod = methods
+    .filter((m) => m.key !== 'atm')
+    .reduce((best, cur) => (cur.totalKrw < best.totalKrw ? cur : best));
 
   return {
     baseKrw,
@@ -146,6 +156,10 @@ export function calculateFxDccAtm(input: FxDccAtmInput): FxDccAtmOutput {
 export function initFxDccAtmCalculator(): void {
   const root = document.getElementById('fx-dcc-atm-calc');
   if (!root) return;
+
+  const isEn = document.documentElement.lang === 'en';
+  const formatTarget = (val: number): string =>
+    isEn ? `$${formatNumber(val, 2, 'en')} USD` : formatKrw(val);
 
   const currencyEl = document.getElementById('fx-currency') as HTMLSelectElement | null;
   const amountEl = document.getElementById('fx-amount') as HTMLInputElement | null;
@@ -209,15 +223,17 @@ export function initFxDccAtmCalculator(): void {
       rateKrwPerUnit <= 0
     ) {
       if (errorEl) {
-        errorEl.textContent = '결제 금액과 기준 환율은 0보다 큰 숫자를 입력해 주세요.';
+        errorEl.textContent = isEn
+          ? 'Please enter an amount and exchange rate greater than 0.'
+          : '결제 금액과 기준 환율은 0보다 큰 숫자를 입력해 주세요.';
         errorEl.classList.remove('hidden');
       }
-      if (bannerEl) bannerEl.textContent = '입력을 확인해 주세요';
+      if (bannerEl) bannerEl.textContent = isEn ? 'Check your input' : '입력을 확인해 주세요';
       if (bannerSubEl) bannerSubEl.textContent = '—';
       if (cardsEl) cardsEl.innerHTML = '';
       if (tbodyEl) tbodyEl.innerHTML = '';
-      if (mobileLabelEl) mobileLabelEl.textContent = '해외결제 · ATM';
-      if (mobileValueEl) mobileValueEl.textContent = '입력을 확인해 주세요';
+      if (mobileLabelEl) mobileLabelEl.textContent = isEn ? 'FX · DCC · ATM' : '해외결제 · ATM';
+      if (mobileValueEl) mobileValueEl.textContent = isEn ? 'Check your input' : '입력을 확인해 주세요';
       return;
     }
 
@@ -240,16 +256,23 @@ export function initFxDccAtmCalculator(): void {
       atmDeviceFeeLocal: Math.max(0, Number.parseFloat(atmDeviceFeeEl.value) || 0),
       atmCardIssuerFeeKrw: Math.max(0, Number.parseFloat(atmIssuerFeeEl.value) || 0),
       cashSpreadPercent: Math.max(0, Number.parseFloat(cashSpreadEl.value) || 0),
+      locale: isEn ? 'en' : 'ko',
     });
 
     if (bannerEl && bannerSubEl) {
-      bannerEl.textContent = `가장 유리한 결제: ${out.bestMethod.label} (${formatKrw(out.bestMethod.totalKrw)})`;
-      bannerSubEl.textContent = `기준 원화 환산액 ${formatKrw(out.baseKrw)} · 수수료 ${formatKrw(out.bestMethod.feeKrw)}`;
+      bannerEl.textContent = isEn
+        ? `Lowest cost: ${out.bestMethod.label} (${formatTarget(out.bestMethod.totalKrw)})`
+        : `가장 유리한 결제: ${out.bestMethod.label} (${formatTarget(out.bestMethod.totalKrw)})`;
+      bannerSubEl.textContent = isEn
+        ? `Base value ${formatTarget(out.baseKrw)} · Fees ${formatTarget(out.bestMethod.feeKrw)}`
+        : `기준 원화 환산액 ${formatTarget(out.baseKrw)} · 수수료 ${formatTarget(out.bestMethod.feeKrw)}`;
     }
 
     if (dccWarnEl) {
       if (out.dccLossKrw !== null && out.dccLossKrw > 0) {
-        dccWarnEl.textContent = `DCC 원화 결제를 선택하면 기준 환산액보다 약 ${formatKrw(out.dccLossKrw)} (+${formatPercent(out.dccMarkupPercent ?? 0, 2)}) 더 냅니다. 결제 단말에서 반드시 현지 통화를 고르세요.`;
+        dccWarnEl.textContent = isEn
+          ? `Choosing DCC costs ~${formatTarget(out.dccLossKrw)} (+${formatPercent(out.dccMarkupPercent ?? 0, 2, 'en')}) extra. Always choose local currency on the terminal.`
+          : `DCC 원화 결제를 선택하면 기준 환산액보다 약 ${formatTarget(out.dccLossKrw)} (+${formatPercent(out.dccMarkupPercent ?? 0, 2)}) 더 냅니다. 결제 단말에서 반드시 현지 통화를 고르세요.`;
         dccWarnEl.classList.remove('hidden');
       } else {
         dccWarnEl.classList.add('hidden');
@@ -257,15 +280,22 @@ export function initFxDccAtmCalculator(): void {
     }
 
     if (atmNoteEl) {
+      const unitLabel = isEn ? ` ${currency}` : meta.unitLabel;
       const autoTrips =
         currency === 'JPY' && atmAmountLocal > AEON_ATM.perWithdrawalLimitJpy
-          ? ` (이온은행 1회 50,000엔 한도 기준 최소 ${Math.ceil(atmAmountLocal / AEON_ATM.perWithdrawalLimitJpy)}회 인출 필요 = 기기 수수료 ${formatNumber(Math.ceil(atmAmountLocal / AEON_ATM.perWithdrawalLimitJpy) * AEON_ATM.feeJpy, 0)}엔)`
+          ? isEn
+            ? ` (At AEON’s 50,000 JPY per-tx cap, this takes ${Math.ceil(atmAmountLocal / AEON_ATM.perWithdrawalLimitJpy)} withdrawals = ${formatNumber(Math.ceil(atmAmountLocal / AEON_ATM.perWithdrawalLimitJpy) * AEON_ATM.feeJpy, 0, 'en')} JPY)`
+            : ` (이온은행 1회 50,000엔 한도 기준 최소 ${Math.ceil(atmAmountLocal / AEON_ATM.perWithdrawalLimitJpy)}회 인출 필요 = 기기 수수료 ${formatNumber(Math.ceil(atmAmountLocal / AEON_ATM.perWithdrawalLimitJpy) * AEON_ATM.feeJpy, 0)}엔)`
           : '';
       const breakEvenText =
         out.breakEvenAtmAmountLocal !== null
-          ? ` · 현금 환전 대비 손익분기: 1회 약 ${formatNumber(Math.ceil(out.breakEvenAtmAmountLocal / 1000) * 1000, 0)}${meta.unitLabel} 이상`
+          ? isEn
+            ? ` · Break-even vs cash exchange: ~${formatNumber(Math.ceil(out.breakEvenAtmAmountLocal / 1000) * 1000, 0, 'en')}${unitLabel}+ per withdrawal`
+            : ` · 현금 환전 대비 손익분기: 1회 약 ${formatNumber(Math.ceil(out.breakEvenAtmAmountLocal / 1000) * 1000, 0)}${unitLabel} 이상`
           : '';
-      atmNoteEl.textContent = `ATM 실효 수수료율: ${formatPercent(out.atmEffectiveFeePercent, 2)}${autoTrips}${breakEvenText}`;
+      atmNoteEl.textContent = isEn
+        ? `ATM effective fee: ${formatPercent(out.atmEffectiveFeePercent, 2, 'en')}${autoTrips}${breakEvenText}`
+        : `ATM 실효 수수료율: ${formatPercent(out.atmEffectiveFeePercent, 2)}${autoTrips}${breakEvenText}`;
     }
 
     if (cardsEl) {
@@ -278,19 +308,24 @@ export function initFxDccAtmCalculator(): void {
               : m.badgeTone === 'warn'
                 ? 'bg-amber-100 text-amber-800'
                 : 'bg-surface text-sub';
-          const diffText =
-            m.key === 'atm'
-              ? `총 수수료 ${formatKrw(m.feeKrw)}`
+          const diffText = isEn
+            ? m.key === 'atm'
+              ? `Total fees ${formatTarget(m.feeKrw)}`
+              : isBest
+                ? 'Lowest total'
+                : `+${formatTarget(m.diffFromBestKrw)} vs lowest`
+            : m.key === 'atm'
+              ? `총 수수료 ${formatTarget(m.feeKrw)}`
               : isBest
                 ? '최저 총액'
-                : `최저 대비 +${formatKrw(m.diffFromBestKrw)}`;
+                : `최저 대비 +${formatTarget(m.diffFromBestKrw)}`;
 
           return `<li class="min-h-[72px] rounded-2xl border p-4 ${isBest ? 'border-emerald-300 bg-emerald-50/40' : 'border-border bg-bg'}">
             <div class="flex items-start justify-between gap-2">
               <span class="text-sm font-semibold text-text">${m.label}</span>
-              <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${isBest ? '최저' : m.badgeText}</span>
+              <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${isBest ? (isEn ? 'Lowest' : '최저') : m.badgeText}</span>
             </div>
-            <p class="mt-1.5 text-xl font-bold tabular-nums text-text">${formatKrw(m.totalKrw)}</p>
+            <p class="mt-1.5 text-xl font-bold tabular-nums text-text">${formatTarget(m.totalKrw)}</p>
             <p class="mt-1 text-[13px] text-sub">${m.subLabel} · ${diffText}</p>
           </li>`;
         })
@@ -301,31 +336,35 @@ export function initFxDccAtmCalculator(): void {
       tbodyEl.innerHTML = out.methods
         .map((m) => {
           const isBest = m.key === out.bestMethod.key;
-          const diffText =
-            m.key === 'atm'
-              ? '별도 인출 기준'
-              : isBest
-                ? '최저'
-                : `+${formatKrw(m.diffFromBestKrw)}`;
+          const diffText = isEn
+            ? m.key === 'atm' ? 'Withdrawal' : isBest ? 'Lowest' : `+${formatTarget(m.diffFromBestKrw)}`
+            : m.key === 'atm' ? '별도 인출 기준' : isBest ? '최저' : `+${formatTarget(m.diffFromBestKrw)}`;
           return `<tr class="${isBest ? 'bg-primary-weak/40' : ''}">
             <td class="sticky left-0 ${isBest ? 'bg-blue-50' : 'bg-bg'} px-3 py-3 font-semibold text-text">${m.label}</td>
             <td class="px-3 py-3 tabular-nums text-sub">${m.subLabel}</td>
-            <td class="px-3 py-3 tabular-nums text-text">${formatKrw(m.feeKrw)}</td>
-            <td class="px-3 py-3 font-bold tabular-nums text-text">${formatKrw(m.totalKrw)}</td>
+            <td class="px-3 py-3 tabular-nums text-text">${formatTarget(m.feeKrw)}</td>
+            <td class="px-3 py-3 font-bold tabular-nums text-text">${formatTarget(m.totalKrw)}</td>
             <td class="px-3 py-3 tabular-nums ${isBest ? 'font-semibold text-success' : 'text-sub'}">${diffText}</td>
           </tr>`;
         })
         .join('');
     }
 
-    if (mobileLabelEl) mobileLabelEl.textContent = `최저 · ${out.bestMethod.label}`;
-    if (mobileValueEl) mobileValueEl.textContent = formatKrw(out.bestMethod.totalKrw);
+    if (mobileLabelEl && mobileValueEl) {
+      mobileLabelEl.textContent = `${isEn ? 'Lowest' : '최저'} · ${out.bestMethod.label}`;
+      mobileValueEl.textContent = formatTarget(out.bestMethod.totalKrw);
+    }
   };
 
   currencyEl.addEventListener('change', () => {
     const cur = currencyEl.value as FxCurrencyCode;
     const meta = FX_CURRENCIES[cur];
-    rateEl.value = String(meta.defaultRateKrw);
+    if (isEn) {
+      const enRates: Record<FxCurrencyCode, string> = { JPY: '0.67', CNY: '0.14', USD: '1', EUR: '1.08', THB: '0.029' };
+      rateEl.value = enRates[cur];
+    } else {
+      rateEl.value = String(meta.defaultRateKrw);
+    }
     amountEl.value = String(meta.defaultAmount);
     render();
   });

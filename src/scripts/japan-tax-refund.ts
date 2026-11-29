@@ -3,7 +3,7 @@ import { formatKrw, formatNumber, formatPercent } from '../lib/format';
 
 export interface JapanTaxRefundInput {
   purchaseJpy: number;
-  taxRatePercent: number; // 10 or 8
+  taxRatePercent: number;
   feePercentOfPrice: number;
   feePercentOfTax: number;
   fixedFeeJpy: number;
@@ -80,12 +80,16 @@ export function initJapanTaxRefundCalculator(): void {
   const root = document.getElementById('japan-tax-refund-calc');
   if (!root) return;
 
+  const isEn = document.documentElement.lang === 'en';
+  const loc = isEn ? 'en' : 'ko';
+
   const amountEl = document.getElementById('jp-amount-jpy') as HTMLInputElement | null;
   const taxRateEls = root.querySelectorAll<HTMLInputElement>('input[name="jp-tax-rate"]');
   const feePriceEl = document.getElementById('jp-fee-price') as HTMLInputElement | null;
   const feeTaxEl = document.getElementById('jp-fee-tax') as HTMLInputElement | null;
   const feeFixedEl = document.getElementById('jp-fee-fixed') as HTMLInputElement | null;
   const fxRateEl = document.getElementById('jp-fx-rate') as HTMLInputElement | null;
+  const displayCurrEl = document.getElementById('jp-display-currency') as HTMLSelectElement | null;
 
   const errorEl = document.getElementById('calc-error');
   const bannerEl = document.getElementById('jp-banner');
@@ -114,16 +118,18 @@ export function initJapanTaxRefundCalculator(): void {
 
     if (!rawAmount || !Number.isFinite(purchaseJpy) || purchaseJpy <= 0) {
       if (errorEl) {
-        errorEl.textContent = '구매 금액(엔)을 0보다 큰 숫자로 입력해 주세요.';
+        errorEl.textContent = isEn
+          ? 'Please enter a purchase amount greater than 0 JPY.'
+          : '구매 금액(엔)을 0보다 큰 숫자로 입력해 주세요.';
         errorEl.classList.remove('hidden');
       }
-      if (bannerEl) bannerEl.textContent = '입력을 확인해 주세요';
+      if (bannerEl) bannerEl.textContent = isEn ? 'Check your input' : '입력을 확인해 주세요';
       if (bannerSubEl) bannerSubEl.textContent = '—';
       if (breakdownEl) breakdownEl.innerHTML = '';
       if (krwBoxEl) krwBoxEl.textContent = '—';
       if (warnBoxEl) warnBoxEl.classList.add('hidden');
-      if (mobileLabelEl) mobileLabelEl.textContent = '일본 택스프리';
-      if (mobileValueEl) mobileValueEl.textContent = '입력을 확인해 주세요';
+      if (mobileLabelEl) mobileLabelEl.textContent = isEn ? 'Japan Tax Refund' : '일본 택스프리';
+      if (mobileValueEl) mobileValueEl.textContent = isEn ? 'Check your input' : '입력을 확인해 주세요';
       return;
     }
 
@@ -133,7 +139,7 @@ export function initJapanTaxRefundCalculator(): void {
     const feePercentOfPrice = Math.max(0, Number.parseFloat(feePriceEl.value) || 0);
     const feePercentOfTax = Math.max(0, Number.parseFloat(feeTaxEl.value) || 0);
     const fixedFeeJpy = Math.max(0, Number.parseFloat(feeFixedEl.value) || 0);
-    const jpy100RateKrw = Math.max(0, Number.parseFloat(fxRateEl.value) || 0);
+    const fxVal = Math.max(0, Number.parseFloat(fxRateEl.value) || 0);
 
     const out = calculateJapanTaxRefund({
       purchaseJpy,
@@ -141,20 +147,23 @@ export function initJapanTaxRefundCalculator(): void {
       feePercentOfPrice,
       feePercentOfTax,
       fixedFeeJpy,
-      jpy100RateKrw,
+      jpy100RateKrw: fxVal,
     });
 
     if (!out.isEligible) {
-      if (bannerEl) bannerEl.textContent = '면세 대상 아님 (5,000엔 미만)';
+      if (bannerEl) {
+        bannerEl.textContent = isEn ? 'Not eligible (under 5,000 JPY)' : '면세 대상 아님 (5,000엔 미만)';
+      }
       if (bannerSubEl) {
-        bannerSubEl.textContent =
-          '같은 매장·같은 날 세전 5,000엔 이상 구매해야 면세 환급 대상이 됩니다.';
+        bannerSubEl.textContent = isEn
+          ? 'Minimum spend is 5,000 JPY before tax at the same store on the same day.'
+          : '같은 매장·같은 날 세전 5,000엔 이상 구매해야 면세 환급 대상이 됩니다.';
       }
       if (breakdownEl) breakdownEl.innerHTML = '';
-      if (krwBoxEl) krwBoxEl.textContent = '환급 예상액: 0원';
+      if (krwBoxEl) krwBoxEl.textContent = isEn ? 'Estimated refund: 0 JPY' : '환급 예상액: 0원';
       if (warnBoxEl) warnBoxEl.classList.add('hidden');
-      if (mobileLabelEl) mobileLabelEl.textContent = '5,000엔 미만';
-      if (mobileValueEl) mobileValueEl.textContent = '면세 대상 아님';
+      if (mobileLabelEl) mobileLabelEl.textContent = isEn ? 'Under 5,000 JPY' : '5,000엔 미만';
+      if (mobileValueEl) mobileValueEl.textContent = isEn ? 'Not eligible' : '면세 대상 아님';
       return;
     }
 
@@ -163,38 +172,66 @@ export function initJapanTaxRefundCalculator(): void {
     const feeRounded = Math.round(out.totalFeeJpy);
 
     if (bannerEl) {
-      bannerEl.textContent = `실환급 ${formatNumber(netRounded, 0)}엔 (${formatPercent(out.effectiveRatePercent, 1)})`;
+      bannerEl.textContent = isEn
+        ? `Net refund ${formatNumber(netRounded, 0, 'en')} JPY (${formatPercent(out.effectiveRatePercent, 1, 'en')})`
+        : `실환급 ${formatNumber(netRounded, 0)}엔 (${formatPercent(out.effectiveRatePercent, 1)})`;
     }
     if (bannerSubEl) {
-      bannerSubEl.textContent = `결제액 ${formatNumber(purchaseJpy, 0)}엔 기준 (소비세 ${taxRatePercent}%)`;
+      bannerSubEl.textContent = isEn
+        ? `Based on ${formatNumber(purchaseJpy, 0, 'en')} JPY tax-included (${taxRatePercent}% consumption tax)`
+        : `결제액 ${formatNumber(purchaseJpy, 0)}엔 기준 (소비세 ${taxRatePercent}%)`;
     }
 
     if (breakdownEl) {
+      const unit = isEn ? ' JPY' : '엔';
       breakdownEl.innerHTML = `
-        <div class="flex justify-between text-sm"><span class="text-sub">소비세 상당액</span><span class="font-medium text-text tabular-nums">${formatNumber(taxRounded, 0)}엔</span></div>
-        <div class="flex justify-between text-sm"><span class="text-sub">수수료 차감</span><span class="font-medium text-sub tabular-nums">-${formatNumber(feeRounded, 0)}엔</span></div>
-        <div class="flex justify-between border-t border-border pt-2 text-sm"><span class="font-semibold text-text">실환급액 (JPY)</span><span class="font-bold text-primary tabular-nums">${formatNumber(netRounded, 0)}엔</span></div>`;
+        <div class="flex justify-between text-sm"><span class="text-sub">${isEn ? 'Included consumption tax' : '소비세 상당액'}</span><span class="font-medium text-text tabular-nums">${formatNumber(taxRounded, 0, loc)}${unit}</span></div>
+        <div class="flex justify-between text-sm"><span class="text-sub">${isEn ? 'Fees deducted' : '수수료 차감'}</span><span class="font-medium text-sub tabular-nums">-${formatNumber(feeRounded, 0, loc)}${unit}</span></div>
+        <div class="flex justify-between border-t border-border pt-2 text-sm"><span class="font-semibold text-text">${isEn ? 'Net refund (JPY)' : '실환급액 (JPY)'}</span><span class="font-bold text-primary tabular-nums">${formatNumber(netRounded, 0, loc)}${unit}</span></div>`;
     }
 
     if (krwBoxEl) {
-      krwBoxEl.textContent = `원화 환산: 약 ${formatKrw(out.netRefundKrw)} (환율 ${formatNumber(jpy100RateKrw, 0)}원/100엔 기준) · 엔화 현금을 원화로 다시 바꾸면 스프레드가 한 번 더 붙습니다.`;
+      if (isEn) {
+        const curr = displayCurrEl?.value || 'USD';
+        if (curr === 'JPY') {
+          krwBoxEl.textContent = `What you actually get back: ${formatNumber(netRounded, 0, 'en')} JPY.`;
+        } else if (curr === 'KRW') {
+          const krwVal = (out.netRefundJpy / 100) * fxVal;
+          krwBoxEl.textContent = `Approx. ${formatNumber(Math.round(krwVal), 0, 'en')} KRW (at ${formatNumber(fxVal, 0, 'en')} KRW / 100 JPY). Converting JPY cash adds FX spread.`;
+        } else {
+          const converted = fxVal > 0 ? out.netRefundJpy / fxVal : 0;
+          krwBoxEl.textContent = `Approx. ${formatNumber(converted, 2, 'en')} ${curr} (at ${formatNumber(fxVal, 2, 'en')} JPY / ${curr}). Converting JPY cash back adds FX spread.`;
+        }
+      } else {
+        krwBoxEl.textContent = `원화 환산: 약 ${formatKrw(out.netRefundKrw)} (환율 ${formatNumber(fxVal, 0)}원/100엔 기준) · 엔화 현금을 원화로 다시 바꾸면 스프레드가 한 번 더 붙습니다.`;
+      }
     }
 
     if (warnBoxEl) {
       if (out.feeExceedsTax) {
-        warnBoxEl.textContent = '주의: 차감 수수료가 소비세 상당액보다 커서 실환급액이 0엔입니다.';
+        warnBoxEl.textContent = isEn
+          ? 'Warning: Deducted fees exceed the included tax, leaving 0 JPY net refund.'
+          : '주의: 차감 수수료가 소비세 상당액보다 커서 실환급액이 0엔입니다.';
         warnBoxEl.classList.remove('hidden');
       } else if (out.feeRatioOver20) {
-        warnBoxEl.textContent = '주의: 설정한 수수료가 소비세 상당액의 20%를 넘습니다.';
+        warnBoxEl.textContent = isEn
+          ? 'Notice: Fees exceed 20% of the included consumption tax.'
+          : '주의: 설정한 수수료가 소비세 상당액의 20%를 넘습니다.';
         warnBoxEl.classList.remove('hidden');
       } else {
         warnBoxEl.classList.add('hidden');
       }
     }
 
-    if (mobileLabelEl) mobileLabelEl.textContent = `실환급 (${formatPercent(out.effectiveRatePercent, 1)})`;
+    if (mobileLabelEl) {
+      mobileLabelEl.textContent = isEn
+        ? `Net refund (${formatPercent(out.effectiveRatePercent, 1, 'en')})`
+        : `실환급 (${formatPercent(out.effectiveRatePercent, 1)})`;
+    }
     if (mobileValueEl) {
-      mobileValueEl.textContent = `${formatNumber(netRounded, 0)}엔 (약 ${formatKrw(out.netRefundKrw)})`;
+      mobileValueEl.textContent = isEn
+        ? `${formatNumber(netRounded, 0, 'en')} JPY`
+        : `${formatNumber(netRounded, 0)}엔 (약 ${formatKrw(out.netRefundKrw)})`;
     }
   };
 
@@ -207,6 +244,14 @@ export function initJapanTaxRefundCalculator(): void {
   });
 
   taxRateEls.forEach((r) => r.addEventListener('change', render));
+  displayCurrEl?.addEventListener('change', () => {
+    const curr = displayCurrEl.value;
+    if (curr === 'USD') fxRateEl.value = '150';
+    else if (curr === 'EUR') fxRateEl.value = '160';
+    else if (curr === 'KRW') fxRateEl.value = '950';
+    else if (curr === 'JPY') fxRateEl.value = '1';
+    render();
+  });
 
   root.querySelectorAll<HTMLButtonElement>('[data-jp-fee-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {

@@ -1,0 +1,189 @@
+---
+import ToolLayout from '../../../layouts/ToolLayout.astro';
+import MobileResultBar from '../../../components/MobileResultBar.astro';
+import NumberField from '../../../components/NumberField.astro';
+import { PAYMENT } from '../../../data/payment-fees';
+import type { FaqItem } from '../../../lib/seo';
+
+const faq: FaqItem[] = [
+  {
+    q: 'Does the 3% fee apply only to the portion above 200 CNY?',
+    a: 'No. Once a single transaction exceeds 200 CNY, the 3% international card fee applies to the entire transaction amount, not just the amount above 200 CNY.',
+  },
+  {
+    q: 'Why does my Alipay or WeChat Pay transaction fail in China?',
+    a: 'Common verified causes include incomplete passport identity verification, a merchant QR that does not accept international cards, your home bank blocking overseas wallet charges, or a cardholder name mismatch.',
+  },
+  {
+    q: 'Are transaction limits fixed for all foreign cards?',
+    a: 'No. Unverified WeChat accounts have lower reference caps (around 3,000 CNY per transaction / 15,000 CNY per year) than passport-verified accounts, and your card issuer also enforces its own limits. Always check the live limit shown inside your app.',
+  },
+];
+---
+
+<ToolLayout
+  toolId="china-payment-fee"
+  locale="en"
+  title="China Alipay & WeChat Pay Fee Calculator"
+  description="Compare Alipay and WeChat Pay’s 3% fee above 200 CNY, learn how to link a foreign card and verify your passport, and troubleshoot payment declines."
+  ogImage="/og/china-payment-fee.png"
+  faq={faq}
+  relatedLimit={2}
+>
+  <div slot="calculator" id="china-payment-calc" class="space-y-5">
+    <!-- 3-line summary -->
+    <div class="rounded-2xl border border-border bg-surface p-4 text-sm text-text">
+      <p class="font-bold">Quick Rules (Checked 2026-11-29)</p>
+      <ul class="mt-1.5 list-disc space-y-1 pl-5 text-xs text-sub sm:text-sm">
+        <li><strong>Up to 200 CNY per transaction</strong>: 0% Alipay/WeChat platform fee.</li>
+        <li><strong>Over 200 CNY</strong>: 3% platform fee applies to the <strong>entire</strong> transaction amount.</li>
+        <li><strong>Korea-issued UnionPay promo</strong>: 3% waiver promo noted through {PAYMENT.unionpayKrPromo.until} (subject to issuer terms).</li>
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-border bg-bg p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-text">Compare Payment Methods (USD)</h2>
+        <div class="flex flex-wrap gap-1.5">
+          {[200, 300, 600, 1200].map((preset) => (
+            <button
+              type="button"
+              data-preset-cny={preset}
+              class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+            >
+              {preset.toLocaleString('en-US')} CNY
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <NumberField
+          id="cny-amount"
+          label="Payment Amount (CNY)"
+          unit="CNY"
+          value={300}
+          help="Per single transaction (3% applies above 200 CNY)"
+        />
+        <NumberField
+          id="cny-rate"
+          label="Exchange Rate (USD per 1 CNY)"
+          unit="USD"
+          value={0.14}
+          help="Static rate input (e.g., 0.14 USD/CNY ≈ 7.14 CNY/USD)"
+        />
+        <NumberField
+          id="card-fee-rate"
+          label="Home Card Foreign Fee (%)"
+          unit="%"
+          value={1.0}
+          help="0% for zero-FX travel cards; 1%–3% for standard cards"
+        />
+        <NumberField
+          id="cash-spread"
+          label="Cash Exchange Spread (%)"
+          unit="%"
+          value={1.5}
+          help="For comparing cash exchange costs"
+        />
+        <NumberField
+          id="custom-fee-krw"
+          label="Custom Fee (USD, Option E)"
+          unit="USD"
+          value={0}
+          help="Optional custom fee scenario"
+        />
+      </div>
+
+      <p
+        id="calc-error"
+        role="alert"
+        class="mt-4 hidden rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-800"
+      ></p>
+    </div>
+
+    <div
+      id="calc-results"
+      aria-live="polite"
+      class="scroll-mt-20 space-y-4 rounded-2xl border border-primary bg-bg p-5 shadow-xs"
+    >
+      <div class="rounded-xl bg-primary-weak p-4">
+        <p id="calc-banner" class="text-base font-bold text-text sm:text-lg">Calculating...</p>
+        <p id="calc-banner-sub" class="mt-1 text-sm text-sub"></p>
+      </div>
+
+      <div class="rounded-xl border border-border bg-surface p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-text">200 CNY Fee-Free Gauge</span>
+          <span id="gauge-badge" class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+            3% fee tier
+          </span>
+        </div>
+        <div class="relative mt-3 h-3 w-full overflow-hidden rounded-full bg-border">
+          <div class="absolute top-0 bottom-0 left-1/2 z-10 w-0.5 bg-text/40"></div>
+          <div id="gauge-bar" class="h-full rounded-full bg-warn transition-all duration-200" style="width: 75%"></div>
+        </div>
+        <div class="mt-1.5 flex justify-between text-[11px] text-sub">
+          <span>0 CNY</span>
+          <span class="font-semibold text-text">200 CNY cap</span>
+          <span>400+ CNY</span>
+        </div>
+        <p id="gauge-text" class="mt-2 text-xs text-sub"></p>
+      </div>
+
+      <p
+        id="split-guide"
+        class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+      ></p>
+
+      <ul id="comparison-cards" class="space-y-3 sm:hidden" aria-label="Payment method comparison"></ul>
+
+      <div class="hidden overflow-x-auto rounded-xl border border-border sm:block">
+        <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-border bg-surface text-xs font-semibold text-sub">
+              <th class="sticky left-0 bg-surface px-3 py-3">Method</th>
+              <th class="px-3 py-3">Base USD</th>
+              <th class="px-3 py-3">Fees (Platform + Card)</th>
+              <th class="px-3 py-3">Total</th>
+              <th class="px-3 py-3">vs Option A</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-tbody" class="divide-y divide-border"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="explanation">
+    <h2>1. How to Add a Foreign Card</h2>
+    <p>
+      Download both Alipay and WeChat before departure, register with your home mobile number, and link at least two international cards (Visa, Mastercard, or UnionPay) while you can receive SMS verification codes.
+    </p>
+
+    <h2>2. Verify Your Identity (Passport)</h2>
+    <p>
+      Upload your passport photo page and complete the face scan inside the app. Verification can take up to 24 hours and is required to unlock standard traveler spending limits (check your live limit inside the app).
+    </p>
+
+    <h2>3. Why a Payment Fails</h2>
+    <ul>
+      <li><strong>Incomplete passport verification</strong>: High-value hotel or retail charges fail until verified.</li>
+      <li><strong>Merchant QR not enabled for foreign cards</strong>: Personal peer-to-peer transfer QRs often reject foreign cards.</li>
+      <li><strong>Bank fraud block</strong>: Enable overseas mobile wallet alerts with your home bank before flying.</li>
+      <li><strong>Name mismatch</strong>: Ensure your app profile name matches your passport and card.</li>
+    </ul>
+
+    <h2>4. Fees &amp; Refunds</h2>
+    <p>
+      If a purchase is refunded, Alipay and WeChat Pay generally return the 3% service fee proportionally, though your home card issuer’s FX rate differences may still apply.
+    </p>
+  </div>
+
+  <MobileResultBar slot="mobile-bar" defaultLabel="Lowest method" defaultValue="—" buttonText="See result" />
+</ToolLayout>
+
+<script>
+  import { initChinaPaymentCalculator } from '../../../scripts/china-payment-fee';
+  initChinaPaymentCalculator();
+</script>

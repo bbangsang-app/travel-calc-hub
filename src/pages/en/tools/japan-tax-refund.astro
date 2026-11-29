@@ -1,0 +1,207 @@
+---
+import ToolLayout from '../../../layouts/ToolLayout.astro';
+import MobileResultBar from '../../../components/MobileResultBar.astro';
+import NumberField from '../../../components/NumberField.astro';
+import { JP_REFUND_DEFAULTS, VAT } from '../../../data/tax-refund';
+import { SOURCES } from '../../../data/sources';
+import type { FaqItem } from '../../../lib/seo';
+
+const faq: FaqItem[] = [
+  {
+    q: 'Why did Japan change tax-free shopping on November 1, 2026?',
+    a: 'Japan abolished instant store tax-free deductions on November 1, 2026. Visitors now pay tax-included prices in the store and receive their refund after Japan Customs confirms export at departure.',
+  },
+  {
+    q: 'Is the 5,000 JPY minimum spend tax-included or pre-tax?',
+    a: `It is ${VAT.JP.minPurchaseJpy.toLocaleString('en-US')} JPY before tax (roughly 5,500 JPY tax-included at 10%) at the same store on the same day. General goods and consumables are combined under the new rules.`,
+  },
+  {
+    q: 'Why is my actual refund less than 10% of the receipt total?',
+    a: 'First, 10% tax inside a shelf price equals 9.09% (10 / 110) of the total paid. Second, stores or refund operators may deduct handling fees, and converting JPY cash back to USD or EUR adds FX spread.',
+  },
+];
+---
+
+<ToolLayout
+  toolId="japan-tax-refund"
+  locale="en"
+  title="Japan Tax Refund Calculator (Nov 2026)"
+  description="Calculate your net Japan consumption tax refund (10% or 8%) after store or agency fees under the November 1, 2026 departure refund scheme."
+  ogImage="/og/duty-free.png"
+  faq={faq}
+  relatedLimit={3}
+>
+  <div slot="calculator" id="japan-tax-refund-calc" class="space-y-5">
+    <div class="rounded-2xl border border-border bg-bg p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-text">Purchase &amp; Fee Inputs</h2>
+        <span class="inline-flex items-center rounded-full bg-primary-weak px-2.5 py-0.5 text-xs font-semibold text-primary">
+          Nov 1, 2026 Refund Scheme
+        </span>
+      </div>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <NumberField
+          id="jp-amount-jpy"
+          label="Tax-Included Purchase (JPY)"
+          unit="JPY"
+          value={JP_REFUND_DEFAULTS.purchaseJpy}
+          help="Minimum 5,000 JPY pre-tax per store/day"
+        />
+
+        <fieldset class="flex flex-col gap-1.5">
+          <legend class="text-sm font-semibold text-text">Consumption Tax Rate</legend>
+          <div class="flex gap-2">
+            <label class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-bg px-3 text-sm font-semibold text-text has-[:checked]:border-primary has-[:checked]:bg-primary-weak has-[:checked]:text-primary">
+              <input type="radio" name="jp-tax-rate" value="10" checked class="sr-only" />
+              <span>10% (Standard)</span>
+            </label>
+            <label class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-bg px-3 text-sm font-semibold text-text has-[:checked]:border-primary has-[:checked]:bg-primary-weak has-[:checked]:text-primary">
+              <input type="radio" name="jp-tax-rate" value="8" class="sr-only" />
+              <span>8% (Food)</span>
+            </label>
+          </div>
+          <p class="text-xs text-sub">Mixed 10%/8% receipts are calculated per tax rate</p>
+        </fieldset>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="jp-display-currency" class="text-sm font-semibold text-text">Convert Refund To</label>
+          <select
+            id="jp-display-currency"
+            class="min-h-[44px] w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-base font-medium text-text focus:border-primary focus:outline-none"
+          >
+            <option value="USD" selected>USD (JPY per 1 USD)</option>
+            <option value="EUR">EUR (JPY per 1 EUR)</option>
+            <option value="KRW">KRW (KRW per 100 JPY)</option>
+            <option value="JPY">JPY only</option>
+          </select>
+          <p class="text-xs text-sub">Static rate input below; no live FX API</p>
+        </div>
+
+        <NumberField
+          id="jp-fx-rate"
+          label="Exchange Rate"
+          unit="Rate"
+          value={150}
+          help="Default 150 JPY per 1 USD (edit freely)"
+        />
+        <NumberField
+          id="jp-fee-price"
+          label="Fee (% of Purchase Price)"
+          unit="%"
+          value={JP_REFUND_DEFAULTS.feePercentOfPrice}
+          help="Presets: 0% direct / 1.55% dept. counter example"
+        />
+        <NumberField
+          id="jp-fee-tax"
+          label="Fee (% of Refund Tax)"
+          unit="%"
+          value={JP_REFUND_DEFAULTS.feePercentOfTax}
+          help="Store/agency handling fee on tax amount"
+        />
+        <NumberField
+          id="jp-fee-fixed"
+          label="Fixed Handling Fee (JPY)"
+          unit="JPY"
+          value={JP_REFUND_DEFAULTS.fixedFeeJpy}
+          help="Optional flat fee per refund"
+        />
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-sub">Fee presets:</span>
+        <button
+          type="button"
+          data-jp-fee-preset
+          data-fee-price="0"
+          data-fee-tax="0"
+          class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+        >
+          No Fee (0%)
+        </button>
+        <button
+          type="button"
+          data-jp-fee-preset
+          data-fee-price="1.55"
+          data-fee-tax="0"
+          class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+        >
+          Dept. Store Example (1.55% of price)
+        </button>
+        <button
+          type="button"
+          data-jp-fee-preset
+          data-fee-price="1.5"
+          data-fee-tax="4.25"
+          class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+        >
+          Agency Example (1.5% + 4.25% of tax)
+        </button>
+      </div>
+
+      <p
+        id="calc-error"
+        role="alert"
+        class="mt-4 hidden rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-800"
+      ></p>
+    </div>
+
+    <div
+      id="calc-results"
+      role="status"
+      aria-live="polite"
+      class="scroll-mt-20 space-y-4 rounded-2xl border border-primary bg-bg p-5 shadow-xs"
+    >
+      <div class="rounded-xl bg-primary-weak p-4">
+        <p id="jp-banner" class="text-lg font-bold tabular-nums text-text sm:text-xl">
+          Net refund 2,727 JPY (9.1%)
+        </p>
+        <p id="jp-banner-sub" class="mt-1 text-sm text-sub"></p>
+      </div>
+
+      <div id="jp-breakdown" class="space-y-2 rounded-xl border border-border bg-surface p-4"></div>
+
+      <p id="jp-krw-box" class="text-sm font-medium text-text"></p>
+
+      <p
+        id="jp-warn-box"
+        class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+      ></p>
+
+      <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
+        <p class="font-bold">Critical: Complete Customs Confirmation BEFORE Checking Bags</p>
+        <p class="mt-1">
+          Scan your passport at the airport customs kiosk (or Visit Japan Web on airport customs Wi-Fi) prior to airline check-in.
+          If your screen shows <strong>RED</strong>, you must present the physical items at the customs counter—already-checked suitcases cannot be retrieved.
+          Every item on a receipt must leave Japan unused within 90 days of purchase (receipt-by-receipt validation).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div slot="explanation">
+    <h2>What You Actually Get Back Under the Nov 2026 Scheme</h2>
+    <p>
+      Under Japan’s refund-on-departure rules (effective November 1, 2026), you pay the full tax-included price at checkout and claim your refund upon departure.
+      On a 30,000 JPY purchase with 10% consumption tax, the included tax is <code>30,000 × 0.1 / 1.1 = 2,727 JPY</code> (9.09%).
+      If a store or refund operator charges fees—and if you receive JPY cash and convert it back to USD or EUR—your net effective savings typically land around 7%–8%.
+    </p>
+    <p>
+      Check official procedures on the{' '}
+      <a href={SOURCES.japanTaxRefund.url} target="_blank" rel="noopener noreferrer nofollow">
+        Japan Tourism Agency Tax-Free Site
+      </a>{' '}
+      and{' '}
+      <a href={SOURCES.japanCustomsRefund.url} target="_blank" rel="noopener noreferrer nofollow">
+        Japan Customs
+      </a>.
+    </p>
+  </div>
+
+  <MobileResultBar slot="mobile-bar" defaultLabel="Net refund" defaultValue="2,727 JPY" buttonText="See result" />
+</ToolLayout>
+
+<script>
+  import { initJapanTaxRefundCalculator } from '../../../scripts/japan-tax-refund';
+  initJapanTaxRefundCalculator();
+</script>
