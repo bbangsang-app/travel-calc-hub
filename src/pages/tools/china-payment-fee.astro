@@ -1,0 +1,210 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import NumberField from '../../components/NumberField.astro';
+import { PAYMENT } from '../../data/payment-fees';
+import { site } from '../../config/site';
+import type { FaqItem } from '../../lib/seo';
+
+const faq: FaqItem[] = [
+  {
+    q: '200위안을 넘으면 초과한 금액에만 3%가 붙나요?',
+    a: '아니요. 건당 200위안을 초과하면 초과분이 아니라 해당 결제 건의 전체 금액에 3% 플랫폼 수수료가 부과됩니다. 예를 들어 300위안을 결제하면 300위안의 3%인 9위안이 수수료로 추가됩니다.',
+  },
+  {
+    q: '한국 발행 유니온페이 카드는 항상 수수료가 면제되나요?',
+    a: `일반적으로 프로모션 기간(안내 기준 ${PAYMENT.unionpayKrPromo.until}까지) 동안 한국에서 발행된 개인 유니온페이 카드를 알리페이·위챗페이에 연결하면 3% 플랫폼 수수료가 면제됩니다. 다만 카드사 자체 해외결제 수수료나 제휴 상품 제외 여부는 카드사 안내를 확인하세요.`,
+  },
+  {
+    q: '실제 카드 청구액이 계산 결과와 조금 다를 수 있나요?',
+    a: '네. 이 계산기는 입력하신 환율과 수수료율을 기준으로 계산한 참고치입니다. 실제로는 결제 시점과 전표 매입 시점의 환율 변동, 카드사 브랜드 수수료, 가맹점 업종 정책에 따라 소폭 차이가 날 수 있습니다.',
+  },
+];
+---
+
+<ToolLayout
+  toolId="china-payment-fee"
+  title="중국 결제 수수료 비교 계산기"
+  description="결제 금액(위안)과 환율, 카드 수수료율을 입력하면 알리페이·위챗페이 해외카드 3% 수수료와 유니온페이·분할 결제·현금 환전 총액을 원화로 바로 비교합니다."
+  ogImage="/og/china-payment-fee.png"
+  faq={faq}
+  relatedLimit={2}
+>
+  <div slot="calculator" id="china-payment-calc" class="space-y-6">
+    <!-- 입력 카드 -->
+    <div class="rounded-2xl border border-border bg-bg p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-text">결제 조건 입력</h2>
+        <div class="flex flex-wrap gap-1.5" aria-label="금액 빠른 선택">
+          {[200, 300, 600, 1200].map((preset) => (
+            <button
+              type="button"
+              data-preset-cny={preset}
+              class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+            >
+              {preset.toLocaleString('ko-KR')}위안
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <NumberField
+          id="cny-amount"
+          label="결제 금액"
+          unit="위안"
+          value={PAYMENT.defaults.amountCny}
+          help="1건 결제 기준 (200위안 초과 시 3%)"
+        />
+        <NumberField
+          id="cny-rate"
+          label="적용 환율"
+          unit="원/위안"
+          value={PAYMENT.defaults.rateKrwPerCny}
+          help="기준일 환율로 직접 입력 (실시간 API 미사용)"
+        />
+        <NumberField
+          id="card-fee-rate"
+          label="카드 해외이용 수수료율"
+          unit="%"
+          value={PAYMENT.defaults.cardFeeRatePercent}
+          help="국제브랜드 수수료 포함 값 (보통 1.0% 내외)"
+        />
+        <NumberField
+          id="cash-spread"
+          label="현금 환전 스프레드"
+          unit="%"
+          value={PAYMENT.defaults.cashSpreadPercent}
+          help="현금 환전 시나리오 비교용 (보통 1.0~1.75%)"
+        />
+        <NumberField
+          id="custom-fee-krw"
+          label="직접 입력 수수료 (E안)"
+          unit="원"
+          value={PAYMENT.defaults.customFeeKrw}
+          help="별도 수수료 조건 비교 시 원화로 입력"
+        />
+      </div>
+
+      <p
+        id="calc-error"
+        role="alert"
+        class="mt-4 hidden rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-800"
+      ></p>
+    </div>
+
+    <!-- 결과 영역 -->
+    <div
+      id="calc-results"
+      aria-live="polite"
+      class="space-y-4 rounded-2xl border-2 border-primary bg-bg p-5 shadow-xs"
+    >
+      <div class="rounded-xl bg-primary-weak p-4">
+        <p id="calc-banner" class="text-base font-bold text-text sm:text-lg">
+          계산 결과를 불러오는 중입니다...
+        </p>
+        <p id="calc-banner-sub" class="mt-1 text-sm text-sub"></p>
+      </div>
+
+      <!-- 200위안 게이지 -->
+      <div class="rounded-xl border border-border bg-surface p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-text">200위안 무료 기준 게이지</span>
+          <span
+            id="gauge-badge"
+            class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800"
+          >
+            3%가 붙는 구간
+          </span>
+        </div>
+        <div class="relative mt-3 h-3 w-full overflow-hidden rounded-full bg-border">
+          <div
+            class="absolute top-0 bottom-0 left-1/2 z-10 w-0.5 bg-text/40"
+            title="200위안 기준선"
+          ></div>
+          <div id="gauge-bar" class="h-full rounded-full bg-warn transition-all duration-200" style="width: 75%"></div>
+        </div>
+        <div class="mt-1.5 flex justify-between text-[11px] text-sub">
+          <span>0위안</span>
+          <span class="font-semibold text-text">200위안 (무료 상한)</span>
+          <span>400위안+</span>
+        </div>
+        <p id="gauge-text" class="mt-2 text-xs text-sub"></p>
+      </div>
+
+      <!-- 분할 안내 -->
+      <p
+        id="split-guide"
+        class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+      ></p>
+
+      <!-- 비교 표 -->
+      <div class="overflow-x-auto rounded-xl border border-border">
+        <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-border bg-surface text-xs font-semibold text-sub">
+              <th class="sticky left-0 bg-surface px-3 py-3">수단</th>
+              <th class="px-3 py-3">원화 환산액</th>
+              <th class="px-3 py-3">수수료 (플랫폼 + 카드)</th>
+              <th class="px-3 py-3">총액</th>
+              <th class="px-3 py-3">A 대비 절감액</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-tbody" class="divide-y divide-border"></tbody>
+        </table>
+      </div>
+
+      <p class="text-xs leading-relaxed text-sub">
+        앱 화면과 카드사 정책에 따라 실제 청구액이 다를 수 있습니다. 기준일 {site.dataCheckedAt}.
+      </p>
+
+      <details class="rounded-xl border border-border bg-surface p-4">
+        <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-sm font-semibold text-text sm:min-h-0">
+          <span>왜 200위안을 넘으면 전체에 3%가 붙나요?</span>
+          <span class="text-xs font-normal text-sub">펼쳐보기</span>
+        </summary>
+        <p class="mt-2 border-t border-border pt-3 text-sm leading-relaxed text-sub">
+          알리페이와 위챗페이의 해외카드 국제결제 수수료 면제 정책은 "건당 200위안 이하 소액 결제"를 지원하기 위한
+          기준입니다. 따라서 200위안을 넘기면 면제 대상에서 제외되어 초과분이 아닌 결제 건 전체 금액에 3%가 적용됩니다.
+        </p>
+      </details>
+    </div>
+  </div>
+
+  <div slot="explanation">
+    <h2>알리페이·위챗페이 3% 수수료 계산 원리</h2>
+    <p>
+      중국 여행 시 알리페이나 위챗페이에 비자·마스터카드 등 해외카드를 등록해 결제하면 건당 <strong>200위안 이하</strong>에서는
+      플랫폼 수수료가 0원이지만, 200위안을 1위안이라도 초과하면 <strong>결제 금액 전체에 3%</strong>가 부과됩니다.
+      여기에 한국 카드사가 청구하는 해외이용 수수료(국제브랜드 수수료 포함 약 1.0% 내외)가 더해지므로,
+      고액 결제가 잦다면 결제 수단에 따라 수천 원에서 수만 원까지 차이가 벌어집니다.
+    </p>
+
+    <h2>수단별 비교 포인트</h2>
+    <ul>
+      <li>
+        <strong>A. 해외카드 (비자·마스터)</strong>: 가장 널리 쓰이지만 200위안 초과 시 3% 플랫폼 수수료와 카드사 해외이용 수수료가 모두 붙습니다.
+      </li>
+      <li>
+        <strong>B. 한국 발행 유니온페이 카드</strong>: 프로모션 기간({PAYMENT.unionpayKrPromo.until}까지 안내 기준) 동안 알리페이·위챗페이 등록 결제 시 3% 플랫폼 수수료가 면제되어 가장 간편하게 비용을 줄일 수 있습니다.
+      </li>
+      <li>
+        <strong>C. 200위안 이하 분할 결제</strong>: 가맹점이 협조해 200위안 이하로 나누어 결제하면 3% 플랫폼 수수료를 피할 수 있습니다.
+      </li>
+      <li>
+        <strong>D. 현금 환전</strong>: 은행 환율 우대에 따라 스프레드(보통 1.0~1.75%)만 부담하므로 200위안 초과 결제가 많을 때 대안이 됩니다.
+      </li>
+    </ul>
+
+    <h2>참고 한도 및 주의사항</h2>
+    <p>
+      위챗페이는 여권 인증 전 기본 한도가 건당 3,000위안·연 15,000위안 수준이며, 여권 실명인증을 마치면 건당 35,000위안·연 350,000위안까지
+      상향되는 것이 일반적입니다. 알리페이 역시 앱 내 인증 상태와 카드사 한도에 따라 결제 가능 금액이 달라지므로 출국 전
+      본인인증과 카드 등록을 마친 뒤 결제 화면의 수수료 안내를 확인하시기 바랍니다.
+    </p>
+  </div>
+</ToolLayout>
+
+<script>
+  import { initChinaPaymentCalculator } from '../../scripts/china-payment-fee';
+  initChinaPaymentCalculator();
+</script>
