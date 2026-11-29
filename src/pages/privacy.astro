@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site } from '../config/site';
+import { buildBreadcrumbJsonLd } from '../lib/seo';
+
+const breadcrumbs = [
+  { label: '홈', href: '/' },
+  { label: '개인정보처리방침' },
+];
+---
+
+<BaseLayout
+  title="개인정보처리방침"
+  description="Travel Calc Hub의 개인정보 비수집 원칙, 계산기 입력값 처리 방식 및 Google AdSense 쿠키·맞춤 광고 설정 안내입니다."
+  path="/privacy/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs)]}
+>
+  <Breadcrumbs items={breadcrumbs} />
+
+  <article class="guide-prose">
+    <h1 class="text-[clamp(1.75rem,5vw,2.25rem)] font-bold tracking-tight text-text">
+      개인정보처리방침
+    </h1>
+    <p>
+      {site.name}는 이용자의 개인정보를 최소한으로 보호하기 위해 회원가입, 로그인, 서버 저장 기능을 운영하지 않습니다.
+      본 방침은 {site.dataCheckedAt} 기준으로 적용됩니다.
+    </p>
+
+    <h2>1. 수집하는 개인정보 및 계산기 입력값</h2>
+    <p>
+      본 사이트는 이용자로부터 이름, 전화번호, 계정 정보 등 어떠한 개인정보도 직접 수집하지 않습니다.
+      계산기에 입력하는 결제 금액, 환율, 면세 물품 금액 등의 수치는 이용자의 웹 브라우저 내에서만 즉시 계산되며,
+      외부 서버로 전송되거나 <code>localStorage</code> 등에 저장되지 않습니다.
+    </p>
+
+    <h2>2. 쿠키 및 제3자 광고(Google AdSense) 안내</h2>
+    <p>
+      본 사이트는 운영을 위해 Google을 포함한 제3자 광고 사업자(Google AdSense)의 광고를 게재할 수 있습니다.
+      Google 등 제3자 공급업체는 쿠키를 사용하여 이용자가 본 사이트나 다른 웹사이트에 과거에 방문한 기록을 바탕으로
+      맞춤형 광고를 제공할 수 있습니다.
+    </p>
+    <ul>
+      <li>
+        이용자는{' '}
+        <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer nofollow">
+          Google 광고 설정
+        </a>
+        페이지를 방문해 언제든지 맞춤 광고 사용을 해제할 수 있습니다.
+      </li>
+      <li>
+        또한 사용 중인 웹 브라우저의 설정에서 쿠키 저장을 거부하거나 기존 쿠키를 삭제할 수 있습니다.
+      </li>
+    </ul>
+
+    <h2>3. 외부 링크에 대한 책임</h2>
+    <p>
+      본 사이트의 가이드와 계산기에는 관세청, 국세청, 결제사 고객센터 등 외부 공식 웹사이트로 연결되는 링크가 포함되어 있습니다.
+      외부 사이트의 개인정보 처리 및 정책은 해당 사이트의 기준을 따릅니다.
+    </p>
+
+    <h2>4. 문의처</h2>
+    <p>
+      개인정보처리방침과 관련한 문의는{' '}
+      <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> 또는 <a href="/contact/">문의 페이지</a>를 통해 전달해 주시기 바랍니다.
+    </p>
+  </article>
+</BaseLayout>

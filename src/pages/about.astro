@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site } from '../config/site';
+import { SOURCES } from '../data/sources';
+import { buildBreadcrumbJsonLd } from '../lib/seo';
+
+const breadcrumbs = [
+  { label: '홈', href: '/' },
+  { label: '소개' },
+];
+---
+
+<BaseLayout
+  title="사이트 소개 및 데이터 정책"
+  description="Travel Calc Hub의 운영 목적, 데이터 출처 관리 원칙, 기준일 표기 및 정적 계산기 동작 방식을 안내합니다."
+  path="/about/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs)]}
+>
+  <Breadcrumbs items={breadcrumbs} />
+
+  <article class="guide-prose">
+    <h1 class="text-[clamp(1.75rem,5vw,2.25rem)] font-bold tracking-tight text-text">
+      {site.name} 소개
+    </h1>
+    <p>
+      {site.name}는 해외여행, 해외직구, 면세점 및 택스프리 이용 시 자주 헷갈리는 수수료와 면세 기준을
+      누구나 빠르고 직관적으로 계산해 볼 수 있도록 만든 한국어 가이드·계산기 허브입니다.
+    </p>
+
+    <h2>운영 방식과 계산 원칙</h2>
+    <ul>
+      <li><strong>100% 정적 사이트</strong>: 서버 데이터베이스나 로그인 없이 브라우저 내부에서만 계산이 이루어집니다.</li>
+      <li><strong>수치 상수화 및 기준일 명시</strong>: 수수료율·면세한도·부가가치세율은 코드에 흩뿌리지 않고 기준일({site.dataCheckedAt})과 출처 URL을 함께 관리합니다.</li>
+      <li><strong>참고용 정보 제공</strong>: 실제 결제 청구액이나 세관 부과 세액은 환율 변동, 카드사 정책, 세관 판단에 따라 달라질 수 있으므로 최종 확인은 공식 기관 안내를 기준으로 합니다.</li>
+    </ul>
+
+    <h2>주요 참고 출처 (기준일 {site.dataCheckedAt})</h2>
+    <ul>
+      {Object.values(SOURCES).map((src) => (
+        <li>
+          <a href={src.url} target="_blank" rel="noopener noreferrer nofollow">
+            {src.label}
+          </a>{' '}
+          <span class="text-xs text-sub">(확인일: {src.checkedAt})</span>
+        </li>
+      ))}
+    </ul>
+
+    <h2>바로가기</h2>
+    <p>
+      수치를 바로 확인하려면 <a href="/tools/">계산기 모음</a>을, 규정과 절차를 자세히 보려면{' '}
+      <a href="/guides/">가이드 목록</a>을 이용해 주세요.
+    </p>
+  </article>
+</BaseLayout>
