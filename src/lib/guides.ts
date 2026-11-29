@@ -1,8 +1,21 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { GuideCategory } from '../data/categories';
+import type { Locale } from '../i18n/config';
+import type { CategoryKey } from '../i18n/categories';
 
-export async function getPublishedGuides(): Promise<CollectionEntry<'guides'>[]> {
-  const all = await getCollection('guides', ({ data }) => !data.draft);
+export type GuideEntry = CollectionEntry<'guides'> | CollectionEntry<'guidesEn'>;
+
+export function getGuideSlug(guide: GuideEntry): string {
+  return guide.id.replace(/^en\//, '');
+}
+
+export function getGuideHref(guide: GuideEntry, locale: Locale = guide.data.locale): string {
+  const slug = getGuideSlug(guide);
+  return locale === 'en' ? `/en/guides/${slug}/` : `/guides/${slug}/`;
+}
+
+export async function getPublishedGuides(locale: Locale = 'ko'): Promise<GuideEntry[]> {
+  const collectionName = locale === 'en' ? 'guidesEn' : 'guides';
+  const all = await getCollection(collectionName, ({ data }) => !data.draft);
   return all.sort((a, b) => {
     const da = (a.data.updatedAt ?? a.data.publishedAt).getTime();
     const db = (b.data.updatedAt ?? b.data.publishedAt).getTime();
@@ -10,11 +23,19 @@ export async function getPublishedGuides(): Promise<CollectionEntry<'guides'>[]>
   });
 }
 
+export async function findGuidePair(
+  translationKey: string,
+  targetLocale: Locale,
+): Promise<GuideEntry | undefined> {
+  const list = await getPublishedGuides(targetLocale);
+  return list.find((g) => g.data.translationKey === translationKey);
+}
+
 export function getRelatedGuides(
-  allGuides: CollectionEntry<'guides'>[],
-  current: CollectionEntry<'guides'>,
+  allGuides: GuideEntry[],
+  current: GuideEntry,
   limit = 3,
-): CollectionEntry<'guides'>[] {
+): GuideEntry[] {
   const sameCategory = allGuides.filter(
     (g) => g.id !== current.id && g.data.category === current.data.category,
   );
@@ -34,8 +55,8 @@ export function getRelatedGuides(
 }
 
 export function filterGuidesByCategory(
-  allGuides: CollectionEntry<'guides'>[],
-  category: GuideCategory,
-): CollectionEntry<'guides'>[] {
+  allGuides: GuideEntry[],
+  category: CategoryKey,
+): GuideEntry[] {
   return allGuides.filter((g) => g.data.category === category);
 }

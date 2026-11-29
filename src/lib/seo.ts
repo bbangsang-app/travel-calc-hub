@@ -1,4 +1,5 @@
 import { site } from '../config/site';
+import type { Locale } from '../i18n/config';
 
 export interface BreadcrumbItem {
   label: string;
@@ -10,14 +11,21 @@ export interface FaqItem {
   a: string;
 }
 
+export interface AlternateLink {
+  hreflang: string;
+  href: string;
+}
+
 export function ensureTrailingSlash(path: string): string {
   if (!path || path === '/') return '/';
   return path.endsWith('/') ? path : `${path}/`;
 }
 
-export function buildTitle(pageTitle?: string): string {
+export function buildTitle(pageTitle?: string, locale: Locale = 'ko'): string {
   if (!pageTitle || pageTitle === site.name) {
-    return `${site.name} | 해외여행·직구·면세 계산기 허브`;
+    return locale === 'en'
+      ? `${site.name} | Travel Tax Refund & Fee Calculators`
+      : `${site.name} | 해외여행·직구·면세 계산기 허브`;
   }
   const full = `${pageTitle} | ${site.name}`;
   return full.length <= 60 ? full : pageTitle;
@@ -33,24 +41,25 @@ export function buildOgImageUrl(ogImage?: string): string {
   return path.startsWith('http') ? path : `${site.url}${path}`;
 }
 
-export function buildWebSiteJsonLd() {
+export function buildWebSiteJsonLd(locale: Locale = 'ko') {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: site.name,
-    url: `${site.url}/`,
-    description: site.description,
-    inLanguage: site.lang,
+    url: locale === 'en' ? `${site.url}/en/` : `${site.url}/`,
+    description: site.descriptions[locale],
+    inLanguage: locale,
   };
 }
 
-export function buildOrganizationJsonLd() {
+export function buildOrganizationJsonLd(locale: Locale = 'ko') {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: site.name,
     url: `${site.url}/`,
     email: site.contactEmail,
+    inLanguage: locale,
   };
 }
 
@@ -90,6 +99,7 @@ export function buildArticleJsonLd(params: {
   publishedAt: Date;
   updatedAt?: Date;
   imageUrl?: string;
+  locale?: Locale;
 }) {
   return {
     '@context': 'https://schema.org',
@@ -111,7 +121,7 @@ export function buildArticleJsonLd(params: {
       name: site.name,
     },
     ...(params.imageUrl ? { image: [params.imageUrl] } : {}),
-    inLanguage: site.lang,
+    inLanguage: params.locale ?? 'ko',
   };
 }
 
@@ -119,7 +129,9 @@ export function buildWebAppJsonLd(params: {
   name: string;
   description: string;
   url: string;
+  locale?: Locale;
 }) {
+  const loc = params.locale ?? 'ko';
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -128,11 +140,11 @@ export function buildWebAppJsonLd(params: {
     url: params.url,
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'All',
-    inLanguage: site.lang,
+    inLanguage: loc,
     offers: {
       '@type': 'Offer',
       price: '0',
-      priceCurrency: 'KRW',
+      priceCurrency: loc === 'en' ? 'USD' : 'KRW',
     },
   };
 }

@@ -5,6 +5,9 @@ import FaqList from '../components/FaqList.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { site } from '../config/site';
+import type { Locale } from '../i18n/config';
+import { localizePath } from '../i18n/routes';
+import { useT } from '../i18n/ui';
 import { TOOLS, type ToolId } from '../data/tools';
 import { getPublishedGuides } from '../lib/guides';
 import {
@@ -19,6 +22,7 @@ interface Props {
   toolId: ToolId;
   title: string;
   description: string;
+  locale?: Locale;
   ogImage?: string;
   faq: FaqItem[];
   relatedLimit?: number;
@@ -29,28 +33,33 @@ const {
   toolId,
   title,
   description,
+  locale = 'ko',
   ogImage,
   faq,
   relatedLimit = 3,
   parentBreadcrumb,
 } = Astro.props;
+
+const t = useT(locale);
 const toolMeta = TOOLS[toolId];
-const path = toolMeta.href;
+const path = locale === 'en' && toolMeta.en ? toolMeta.en.href : toolMeta.href;
+const shortTitle = locale === 'en' && toolMeta.en ? toolMeta.en.shortTitle : toolMeta.shortTitle;
+const appName = locale === 'en' && toolMeta.en ? toolMeta.en.title : toolMeta.title;
 
 const breadcrumbs = parentBreadcrumb
   ? [
-      { label: '홈', href: '/' },
-      { label: '계산기', href: '/tools/' },
+      { label: t('common.home'), href: localizePath('/', locale) },
+      { label: t('nav.tools'), href: localizePath('/tools/', locale) },
       parentBreadcrumb,
-      { label: toolMeta.shortTitle },
+      { label: shortTitle },
     ]
   : [
-      { label: '홈', href: '/' },
-      { label: '계산기', href: '/tools/' },
-      { label: toolMeta.shortTitle },
+      { label: t('common.home'), href: localizePath('/', locale) },
+      { label: t('nav.tools'), href: localizePath('/tools/', locale) },
+      { label: shortTitle },
     ];
 
-const allGuides = await getPublishedGuides();
+const allGuides = await getPublishedGuides(locale);
 const relatedGuides = allGuides
   .filter(
     (g) =>
@@ -61,9 +70,10 @@ const relatedGuides = allGuides
 
 const jsonLd = [
   buildWebAppJsonLd({
-    name: toolMeta.title,
+    name: appName,
     description,
     url: buildCanonical(path),
+    locale,
   }),
   buildBreadcrumbJsonLd(breadcrumbs),
   buildFaqJsonLd(faq),
@@ -74,51 +84,59 @@ const jsonLd = [
   title={title}
   description={description}
   path={path}
+  locale={locale}
   ogImage={ogImage}
   jsonLd={jsonLd}
 >
   <div class="flex items-center justify-between gap-2">
     <Breadcrumbs items={breadcrumbs} />
     <span class="inline-flex shrink-0 items-center rounded-full bg-primary-weak px-2.5 py-0.5 text-[11px] font-semibold text-primary sm:hidden">
-      기준 {site.dataCheckedAt}
+      {locale === 'en' ? `Checked ${site.dataCheckedAt}` : `기준 ${site.dataCheckedAt}`}
     </span>
   </div>
 
   <header class="max-w-3xl">
     <div class="hidden flex-wrap items-center gap-2 sm:flex">
       <span class="inline-flex items-center rounded-full bg-primary-weak px-3 py-1 text-xs font-semibold text-primary">
-        기준일 {site.dataCheckedAt} · 참고용
+        {t('common.checkedAt')} {site.dataCheckedAt} · {t('common.referenceOnly')}
       </span>
-      <span class="text-xs text-sub">브라우저에서 즉시 계산 · 입력값 저장 안 함</span>
+      <span class="text-xs text-sub">{t('tool.browserOnly')}</span>
     </div>
     <h1 class="mt-1.5 text-[clamp(1.5rem,5vw,2.25rem)] font-bold leading-tight tracking-tight text-text sm:mt-2.5">
       {title}
     </h1>
+    {
+      toolMeta.koOnly && (
+        <p class="mt-1 text-xs font-medium text-sub">
+          이 페이지는 한국어로만 제공됩니다. · English version not available
+        </p>
+      )
+    }
     <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-sub sm:mt-2 sm:line-clamp-none sm:text-base">
       {description}
     </p>
   </header>
 
-  <section aria-label="계산기" class="mt-4 sm:mt-6">
+  <section aria-label={t('nav.tools')} class="mt-4 sm:mt-6">
     <slot name="tabs" />
     <slot name="calculator" />
   </section>
 
   <AdSlot slot="toolTop" />
 
-  <section aria-label="계산기 해설" class="guide-prose mt-8">
+  <section aria-label={locale === 'en' ? 'Guide & Methodology' : '계산기 해설'} class="guide-prose mt-8">
     <slot name="explanation" />
   </section>
 
   <AdSlot slot="toolMid" />
 
   <div class="max-w-[68ch]">
-    <FaqList items={faq} />
+    <FaqList items={faq} locale={locale} />
   </div>
 
   <AdSlot slot="bottom" />
 
-  <RelatedLinks guides={relatedGuides} heading="관련 가이드" />
+  <RelatedLinks guides={relatedGuides} heading={t('common.relatedGuides')} locale={locale} />
 
   <slot name="mobile-bar" />
 </BaseLayout>

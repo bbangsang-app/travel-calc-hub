@@ -1,12 +1,12 @@
 ---
 import { render } from 'astro:content';
 import GuideLayout from '../../layouts/GuideLayout.astro';
-import { getPublishedGuides, getRelatedGuides } from '../../lib/guides';
+import { getGuideSlug, getPublishedGuides, getRelatedGuides } from '../../lib/guides';
 
 export async function getStaticPaths() {
-  const guides = await getPublishedGuides();
+  const guides = await getPublishedGuides('ko');
   return guides.map((guide) => ({
-    params: { slug: guide.id },
+    params: { slug: getGuideSlug(guide) },
     props: { guide, allGuides: guides },
   }));
 }
@@ -16,6 +16,6 @@ const { Content, headings } = await render(guide);
 const relatedGuides = getRelatedGuides(allGuides, guide, 3);
 ---
 
-<GuideLayout guide={guide} headings={headings} relatedGuides={relatedGuides}>
+<GuideLayout guide={guide} headings={headings} relatedGuides={relatedGuides} locale="ko">
   <Content />
 </GuideLayout>

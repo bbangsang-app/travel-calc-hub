@@ -1,7 +1,9 @@
 ---
 title: "면세점(Duty Free)과 택스프리(Tax Free) 차이 정리"
 description: "공항·시내 면세점(Duty Free)과 시내 사후면세점(Tax Free)의 세금 구조, 구매 조건, 한국 입국 면세한도 적용 방식을 비교했습니다."
-category: "면세"
+category: "duty-free"
+locale: "ko"
+translationKey: "duty-free-vs-tax-free"
 publishedAt: 2026-11-29
 keywords: ["면세점 차이", "사후면세점", "Duty Free", "Tax Free"]
 relatedTools: ["duty-free-800", "japan-tax-refund"]

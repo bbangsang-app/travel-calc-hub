@@ -1,0 +1,29 @@
+---
+import GuideCategoryPage from '../../../../components/pages/GuideCategoryPage.astro';
+import { CATEGORIES } from '../../../../i18n/categories';
+import { filterGuidesByCategory, getPublishedGuides } from '../../../../lib/guides';
+
+export async function getStaticPaths() {
+  const allGuides = await getPublishedGuides('en');
+  const enCats = CATEGORIES.filter((c) => c.key === 'payment' || c.key === 'tax-refund' || c.key === 'prep');
+  return enCats.map((cat) => ({
+    params: { category: cat.slug },
+    props: {
+      categoryMeta: cat,
+      guides: filterGuidesByCategory(allGuides, cat.key),
+      allCount: allGuides.length,
+      allGuidesForCount: allGuides,
+    },
+  }));
+}
+
+const { categoryMeta, guides, allCount, allGuidesForCount } = Astro.props;
+---
+
+<GuideCategoryPage
+  locale="en"
+  categoryMeta={categoryMeta}
+  guides={guides}
+  allCount={allCount}
+  allGuidesForCount={allGuidesForCount}
+/>

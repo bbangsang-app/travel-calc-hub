@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CalculatorCard from '../CalculatorCard.astro';
+import GuideCard from '../GuideCard.astro';
+import { site } from '../../config/site';
+import type { Locale } from '../../i18n/config';
+import { CATEGORIES } from '../../i18n/categories';
+import { localizePath } from '../../i18n/routes';
+import { getToolsForLocale } from '../../data/tools';
+import { getPublishedGuides } from '../../lib/guides';
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '../../lib/seo';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const tools = getToolsForLocale(locale);
+const latestGuides = (await getPublishedGuides(locale)).slice(0, 6);
+const path = localizePath('/', locale);
+---
+
+<BaseLayout
+  description={site.descriptions[locale]}
+  path={path}
+  locale={locale}
+  jsonLd={[buildWebSiteJsonLd(locale), buildOrganizationJsonLd(locale)]}
+>
+  <section aria-labelledby="home-hero-heading" class="max-w-3xl">
+    <h1
+      id="home-hero-heading"
+      class="text-[clamp(1.5rem,5vw,2.25rem)] font-bold leading-tight tracking-tight text-text"
+    >
+      {isEn ? 'Travel Tax Refund & Fee Calculators' : '해외여행 · 해외직구 · 면세 계산기 허브'}
+    </h1>
+    <p class="mt-2.5 text-base leading-relaxed text-sub">
+      {
+        isEn
+          ? 'Instant browser-based calculators and up-to-date guides for Japan’s Nov 2026 tax refund scheme, China Alipay/WeChat fees, and overseas ATM costs.'
+          : '결제 수수료, 입국 면세한도, 직구 통관, 택스프리 환급 금액을 로그인 없이 바로 계산하고 실전 가이드로 확인하세요.'
+      }
+    </p>
+  </section>
+
+  <section aria-labelledby="home-tools-heading" class="mt-6">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="home-tools-heading" class="text-xl font-bold text-text">
+        {isEn ? 'Calculators' : '바로 쓰는 계산기'}
+      </h2>
+      <a
+        href={localizePath('/tools/', locale)}
+        class="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary hover:underline"
+      >
+        {isEn ? 'All calculators →' : '전체 계산기 보기 →'}
+      </a>
+    </div>
+    <div class="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {tools.map((tool) => <CalculatorCard tool={tool} showHighlights={true} locale={locale} />)}
+    </div>
+  </section>
+
+  <section aria-labelledby="home-cats-heading" class="mt-10">
+    <h2 id="home-cats-heading" class="text-xl font-bold text-text">
+      {isEn ? 'Browse by Topic' : '주제별 가이드'}
+    </h2>
+    <div class="mt-3 flex items-center gap-2 overflow-x-auto pb-2">
+      {
+        CATEGORIES.filter((c) => !isEn || c.key === 'payment' || c.key === 'tax-refund').map((cat) => (
+          <a
+            href={localizePath(`/guides/category/${cat.slug}/`, locale)}
+            class="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-border bg-bg px-4 text-sm font-semibold text-text hover:border-primary hover:text-primary"
+          >
+            {cat.labels[locale]}
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="home-guides-heading" class="mt-8">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="home-guides-heading" class="text-xl font-bold text-text">
+        {isEn ? 'Latest Guides' : '최신 가이드'}
+      </h2>
+      <a
+        href={localizePath('/guides/', locale)}
+        class="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary hover:underline"
+      >
+        {isEn ? 'All guides →' : '모든 가이드 보기 →'}
+      </a>
+    </div>
+    <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {latestGuides.map((guide) => <GuideCard guide={guide} locale={locale} />)}
+    </div>
+  </section>
+
+  <section aria-labelledby="home-trust-heading" class="mt-12 rounded-2xl border border-border bg-surface p-5">
+    <h2 id="home-trust-heading" class="text-base font-bold text-text">
+      {isEn ? 'Data Policy & Standards' : '데이터 기준 및 운영 원칙'}
+    </h2>
+    <div class="mt-2 grid gap-3 text-sm text-sub sm:grid-cols-3">
+      <div>
+        <p class="font-semibold text-text">
+          {isEn ? `Checked: ${site.dataCheckedAt}` : `기준일: ${site.dataCheckedAt}`}
+        </p>
+        <p class="mt-0.5 text-xs leading-relaxed">
+          {
+            isEn
+              ? 'Fee rates and tax rules are maintained centrally with official source links.'
+              : '관세청·국세청·결제사 공식 안내를 바탕으로 수치를 상수로 관리합니다.'
+          }
+        </p>
+      </div>
+      <div>
+        <p class="font-semibold text-text">
+          {isEn ? 'No data stored' : '입력값 저장 없음'}
+        </p>
+        <p class="mt-0.5 text-xs leading-relaxed">
+          {
+            isEn
+              ? 'All calculations run locally in your browser without server uploads.'
+              : '모든 계산은 브라우저 안에서만 처리되며 서버로 전송하거나 저장하지 않습니다.'
+          }
+        </p>
+      </div>
+      <div>
+        <p class="font-semibold text-text">
+          {isEn ? 'Reference only' : '참고용 안내'}
+        </p>
+        <p class="mt-0.5 text-xs leading-relaxed">
+          {
+            isEn
+              ? 'Actual charges and refunds depend on card issuers, FX rates, and customs inspection.'
+              : '실제 세액과 수수료는 환율·카드사·세관 판단에 따라 달라질 수 있습니다.'
+          }
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

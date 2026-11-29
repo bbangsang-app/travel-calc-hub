@@ -1,19 +1,24 @@
 ---
+import type { Locale } from '../i18n/config';
+import { useT } from '../i18n/ui';
 import type { FaqItem } from '../lib/seo';
 
 interface Props {
   items: FaqItem[];
   heading?: string;
+  locale?: Locale;
 }
 
-const { items, heading = '자주 묻는 질문' } = Astro.props;
+const { items, heading, locale = 'ko' } = Astro.props;
+const t = useT(locale);
+const title = heading ?? t('common.faq');
 ---
 
 {
   items.length > 0 && (
     <section aria-labelledby="faq-heading" class="mt-10">
       <h2 id="faq-heading" class="text-xl font-bold text-text">
-        {heading}
+        {title}
       </h2>
       <div class="mt-4 space-y-3">
         {items.map((item) => (

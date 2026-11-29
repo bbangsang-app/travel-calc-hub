@@ -1,7 +1,9 @@
 ---
 title: "일본 택스프리 2026년 11월 신제도 — 공항 환급 절차"
 description: "2026-11-01부터 일본 면세는 매장 즉시 면세가 폐지되고 세금 포함 결제 후 출국 시 환급하는 리펀드 방식으로 바뀌었습니다. 공항 수속 순서를 정리했습니다."
-category: "택스프리"
+category: "tax-refund"
+locale: "ko"
+translationKey: "japan-tax-free"
 publishedAt: 2026-11-29
 updatedAt: 2026-11-29
 keywords: ["일본 택스프리", "2026년 11월 면세", "일본 리펀드 방식", "Visit Japan Web 세관", "일본 소비세 환급"]

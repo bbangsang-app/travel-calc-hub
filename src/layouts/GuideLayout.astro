@@ -1,5 +1,4 @@
 ---
-import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -8,34 +7,70 @@ import FaqList from '../components/FaqList.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { site } from '../config/site';
-import { getCategoryByName } from '../data/categories';
+import type { Locale } from '../i18n/config';
+import { getCategoryByKey } from '../i18n/categories';
+import { localizePath } from '../i18n/routes';
+import { useT } from '../i18n/ui';
 import { TOOLS } from '../data/tools';
-import { formatDateKo } from '../lib/format';
+import { formatDateByLocale } from '../lib/format';
+import { findGuidePair, getGuideHref, type GuideEntry } from '../lib/guides';
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
   buildCanonical,
   buildFaqJsonLd,
   buildOgImageUrl,
+  type AlternateLink,
 } from '../lib/seo';
 
 interface Props {
-  guide: CollectionEntry<'guides'>;
+  guide: GuideEntry;
   headings: MarkdownHeading[];
-  relatedGuides: CollectionEntry<'guides'>[];
+  relatedGuides: GuideEntry[];
+  locale?: Locale;
 }
 
-const { guide, headings, relatedGuides } = Astro.props;
-const { title, description, category, publishedAt, updatedAt, relatedTools, faq } = guide.data;
+const { guide, headings, relatedGuides, locale = guide.data.locale } = Astro.props;
+const { title, description, category, publishedAt, updatedAt, relatedTools, faq, translationKey } = guide.data;
+const t = useT(locale);
 
-const path = `/guides/${guide.id}/`;
-const catMeta = getCategoryByName(category);
+const path = getGuideHref(guide, locale);
+const catMeta = getCategoryByKey(category);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
+const otherLocale: Locale = locale === 'ko' ? 'en' : 'ko';
+const pairGuide = await findGuidePair(translationKey, otherLocale);
+
+const koHref =
+  locale === 'ko'
+    ? buildCanonical(path)
+    : pairGuide
+      ? buildCanonical(getGuideHref(pairGuide, 'ko'))
+      : null;
+const enHref =
+  locale === 'en'
+    ? buildCanonical(path)
+    : pairGuide
+      ? buildCanonical(getGuideHref(pairGuide, 'en'))
+      : null;
+
+const alternates: AlternateLink[] = [];
+if (koHref) alternates.push({ hreflang: 'ko', href: koHref });
+if (enHref) alternates.push({ hreflang: 'en', href: enHref });
+if (koHref) {
+  alternates.push({ hreflang: 'x-default', href: koHref });
+} else if (enHref) {
+  alternates.push({ hreflang: 'x-default', href: enHref });
+}
+
+const switchHref = pairGuide
+  ? getGuideHref(pairGuide, otherLocale)
+  : localizePath('/guides/', otherLocale);
+
 const breadcrumbs = [
-  { label: '홈', href: '/' },
-  { label: '가이드', href: '/guides/' },
-  { label: category, href: `/guides/category/${catMeta.slug}/` },
+  { label: t('common.home'), href: localizePath('/', locale) },
+  { label: t('nav.guides'), href: localizePath('/guides/', locale) },
+  { label: catMeta.labels[locale], href: localizePath(`/guides/category/${catMeta.slug}/`, locale) },
   { label: title },
 ];
 
@@ -47,19 +82,25 @@ const jsonLd = [
     publishedAt,
     updatedAt,
     imageUrl: buildOgImageUrl(),
+    locale,
   }),
   buildBreadcrumbJsonLd(breadcrumbs),
   buildFaqJsonLd(faq),
 ];
 
-const linkedTools = relatedTools.map((id) => TOOLS[id]).filter(Boolean);
+const linkedTools = relatedTools
+  .map((id) => TOOLS[id])
+  .filter((tool) => Boolean(tool) && (locale === 'ko' || !tool.koOnly));
 ---
 
 <BaseLayout
   title={title}
   description={description}
   path={path}
+  locale={locale}
   ogType="article"
+  alternates={alternates}
+  switchHref={switchHref}
   jsonLd={jsonLd}
 >
   <article>
@@ -68,23 +109,27 @@ const linkedTools = relatedTools.map((id) => TOOLS[id]).filter(Boolean);
     <header class="max-w-[68ch]">
       <div class="flex flex-wrap items-center gap-2 text-xs text-sub">
         <a
-          href={`/guides/category/${catMeta.slug}/`}
+          href={localizePath(`/guides/category/${catMeta.slug}/`, locale)}
           class="inline-flex min-h-[44px] items-center rounded-full bg-primary-weak px-3 font-semibold text-primary hover:underline sm:min-h-[32px]"
         >
-          {category}
+          {catMeta.labels[locale]}
         </a>
         <span>·</span>
-        <span>작성일: <time datetime={publishedAt.toISOString()}>{formatDateKo(publishedAt)}</time></span>
+        <span>
+          {t('common.published')}: <time datetime={publishedAt.toISOString()}>{formatDateByLocale(publishedAt, locale)}</time>
+        </span>
         {
           updatedAt && (
             <>
               <span>·</span>
-              <span>수정일: <time datetime={updatedAt.toISOString()}>{formatDateKo(updatedAt)}</time></span>
+              <span>
+                {t('common.updated')}: <time datetime={updatedAt.toISOString()}>{formatDateByLocale(updatedAt, locale)}</time>
+              </span>
             </>
           )
         }
         <span>·</span>
-        <span>기준일 {site.dataCheckedAt}</span>
+        <span>{t('common.checkedAt')} {site.dataCheckedAt}</span>
       </div>
 
       <h1 class="mt-3 text-[clamp(1.75rem,5vw,2.25rem)] font-bold leading-tight tracking-tight text-text">
@@ -99,8 +144,8 @@ const linkedTools = relatedTools.map((id) => TOOLS[id]).filter(Boolean);
       tocHeadings.length > 0 && (
         <details class="mt-6 max-w-[68ch] rounded-2xl border border-border bg-surface p-4" open>
           <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-sm font-bold text-text sm:min-h-0">
-            <span>목차</span>
-            <span class="text-xs font-normal text-sub">접기/펼치기</span>
+            <span>{t('common.toc')}</span>
+            <span class="text-xs font-normal text-sub">{t('common.tocToggle')}</span>
           </summary>
           <ol class="mt-2 space-y-0.5 border-t border-border pt-2 text-sm">
             {tocHeadings.map((h) => (
@@ -128,11 +173,11 @@ const linkedTools = relatedTools.map((id) => TOOLS[id]).filter(Boolean);
       linkedTools.length > 0 && (
         <section aria-labelledby="linked-tools-heading" class="mt-10 max-w-[68ch]">
           <h2 id="linked-tools-heading" class="text-xl font-bold text-text">
-            관련 계산기로 바로 확인하기
+            {t('common.relatedTools')}
           </h2>
           <div class="mt-4 grid gap-4">
             {linkedTools.map((tool) => (
-              <CalculatorCard tool={tool} />
+              <CalculatorCard tool={tool} locale={locale} />
             ))}
           </div>
         </section>
@@ -140,31 +185,41 @@ const linkedTools = relatedTools.map((id) => TOOLS[id]).filter(Boolean);
     }
 
     <div class="max-w-[68ch]">
-      <FaqList items={faq} />
+      <FaqList items={faq} locale={locale} />
     </div>
 
     <div class="mt-10 max-w-[68ch] rounded-2xl border border-border bg-surface p-4 text-xs leading-relaxed text-sub">
-      <p class="font-semibold text-text">기준일 및 참고 안내</p>
+      <p class="font-semibold text-text">
+        {locale === 'en' ? 'Reference & Verification Date' : '기준일 및 참고 안내'}
+      </p>
       <p class="mt-1">
-        이 문서는 {site.dataCheckedAt} 기준으로 확인한 일반적인 규정을 바탕으로 작성되었습니다.
-        정책·세율·수수료율은 수시로 바뀔 수 있으므로 실제 이용 전 공식 기관과 결제사 앱 화면을 다시 확인해 주세요.
+        {
+          locale === 'en'
+            ? `Information on this page was checked on ${site.dataCheckedAt}. This is a general reference, not tax or legal advice. Always confirm final rules with official authorities or your card issuer.`
+            : `이 문서는 ${site.dataCheckedAt} 기준으로 확인한 일반적인 규정을 바탕으로 작성되었습니다. 정책·세율·수수료율은 수시로 바뀔 수 있으므로 실제 이용 전 공식 기관과 결제사 앱 화면을 다시 확인해 주세요.`
+        }
       </p>
     </div>
 
-    <RelatedLinks guides={relatedGuides} heading="함께 보면 좋은 가이드" />
+    <RelatedLinks
+      guides={relatedGuides}
+      heading={locale === 'en' ? 'More Guides' : '함께 보면 좋은 가이드'}
+      locale={locale}
+    />
 
     <AdSlot slot="bottom" />
   </article>
 </BaseLayout>
 
 <script>
+  const hintLabel = document.documentElement.lang === 'en' ? 'Scroll horizontally →' : '좌우로 넘겨 보세요 →';
   document.querySelectorAll('.guide-prose table').forEach((table) => {
     if (table.parentElement?.classList.contains('table-scroll-wrap')) return;
     const wrap = document.createElement('div');
     wrap.className = 'table-scroll-wrap';
     const hint = document.createElement('p');
     hint.className = 'table-scroll-hint';
-    hint.textContent = '좌우로 넘겨 보세요 →';
+    hint.textContent = hintLabel;
     table.parentNode?.insertBefore(wrap, table);
     wrap.appendChild(hint);
     wrap.appendChild(table);

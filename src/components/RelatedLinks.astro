@@ -1,24 +1,29 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../i18n/config';
+import type { GuideEntry } from '../lib/guides';
+import { useT } from '../i18n/ui';
 import GuideCard from './GuideCard.astro';
 
 interface Props {
-  guides: CollectionEntry<'guides'>[];
+  guides: GuideEntry[];
   heading?: string;
+  locale?: Locale;
 }
 
-const { guides, heading = '관련 가이드' } = Astro.props;
+const { guides, heading, locale = 'ko' } = Astro.props;
+const t = useT(locale);
+const title = heading ?? t('common.relatedGuides');
 ---
 
 {
   guides.length > 0 && (
     <section aria-labelledby="related-guides-heading" class="mt-10">
       <h2 id="related-guides-heading" class="text-xl font-bold text-text">
-        {heading}
+        {title}
       </h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {guides.map((guide) => (
-          <GuideCard guide={guide} />
+          <GuideCard guide={guide} locale={locale} />
         ))}
       </div>
     </section>

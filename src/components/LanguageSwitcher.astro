@@ -1,0 +1,30 @@
+---
+import type { Locale } from '../i18n/config';
+import { localizePath } from '../i18n/routes';
+import { useT } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+  otherHref?: string;
+}
+
+const { locale, currentPath, otherHref } = Astro.props;
+const otherLocale: Locale = locale === 'ko' ? 'en' : 'ko';
+const href = otherHref ?? localizePath(currentPath, otherLocale);
+const t = useT(locale);
+---
+
+<a
+  href={href}
+  hreflang={otherLocale}
+  lang={otherLocale}
+  aria-label={t('nav.lang.switchAria')}
+  class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-border bg-bg px-2.5 text-sm font-semibold text-sub transition-colors hover:border-primary hover:bg-surface hover:text-primary"
+>
+  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+  </svg>
+  <span>{t('nav.lang.switch')}</span>
+</a>

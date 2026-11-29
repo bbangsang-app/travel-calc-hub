@@ -1,7 +1,9 @@
 ---
 title: "입국 면세한도 800달러, 주류·담배·향수 계산법 총정리"
 description: "여행자 기본 면세 800달러와 병수 제한이 폐지된 주류 2리터·400달러 기준, 자진신고 30% 감면 계산법을 알기 쉽게 정리했습니다."
-category: "면세"
+category: "duty-free"
+locale: "ko"
+translationKey: "korea-customs-800"
 publishedAt: 2026-11-29
 keywords: ["면세한도 800달러", "주류 2리터", "자진신고 감면", "입국 면세"]
 relatedTools: ["duty-free-800"]

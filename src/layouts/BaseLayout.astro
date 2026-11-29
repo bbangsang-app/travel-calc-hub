@@ -1,33 +1,57 @@
 ---
 import '../styles/global.css';
 import { site } from '../config/site';
+import { OG_LOCALES, resolveLocale, type Locale } from '../i18n/config';
+import { getAlternateLocales } from '../i18n/routes';
+import { useT } from '../i18n/ui';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { buildCanonical, buildOgImageUrl, buildTitle } from '../lib/seo';
+import {
+  buildCanonical,
+  buildOgImageUrl,
+  buildTitle,
+  type AlternateLink,
+} from '../lib/seo';
 
 interface Props {
   title?: string;
   description?: string;
   path?: string;
+  locale?: Locale;
   ogType?: 'website' | 'article';
   ogImage?: string;
   noindex?: boolean;
+  alternates?: AlternateLink[];
+  switchHref?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown> | null | undefined>;
 }
 
 const {
   title,
-  description = site.description,
+  locale: localeProp,
+  description,
   path = Astro.url.pathname,
   ogType = 'website',
   ogImage,
   noindex = false,
+  alternates,
+  switchHref,
   jsonLd,
 } = Astro.props;
 
-const fullTitle = buildTitle(title);
+const locale = localeProp ?? resolveLocale(Astro.currentLocale);
+const t = useT(locale);
+const resolvedDescription = description ?? site.descriptions[locale];
+const fullTitle = buildTitle(title, locale);
 const canonicalUrl = buildCanonical(path);
 const ogImageUrl = buildOgImageUrl(ogImage);
+
+const resolvedAlternates = noindex
+  ? []
+  : (alternates ?? getAlternateLocales(path, site.url));
+
+const ogLocale = OG_LOCALES[locale];
+const ogLocaleAlt = locale === 'ko' ? OG_LOCALES.en : OG_LOCALES.ko;
 
 const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).filter(
   (item): item is Record<string, unknown> => Boolean(item),
@@ -35,12 +59,12 @@ const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).filter(
 ---
 
 <!doctype html>
-<html lang={site.lang}>
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={resolvedDescription} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link
@@ -53,21 +77,29 @@ const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).filter(
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
     <link rel="canonical" href={canonicalUrl} />
+    {
+      resolvedAlternates.map((alt) => (
+        <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+      ))
+    }
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={resolvedDescription} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:locale" content={ogLocale} />
+    {!noindex && resolvedAlternates.some((a) => a.hreflang === (locale === 'ko' ? 'en' : 'ko')) && (
+      <meta property="og:locale:alternate" content={ogLocaleAlt} />
+    )}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={resolvedDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
 
     {
@@ -92,15 +124,15 @@ const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).filter(
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
     >
-      본문으로 바로가기
+      {t('nav.skipToContent')}
     </a>
 
-    <SiteHeader currentPath={path} />
+    <SiteHeader currentPath={path} locale={locale} switchHref={switchHref} />
 
     <main id="main-content" class="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-24 sm:py-8 md:pb-8">
       <slot />
     </main>
 
-    <SiteFooter />
+    <SiteFooter locale={locale} />
   </body>
 </html>

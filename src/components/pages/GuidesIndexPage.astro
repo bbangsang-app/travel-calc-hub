@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import GuideCard from '../GuideCard.astro';
+import type { Locale } from '../../i18n/config';
+import { CATEGORIES } from '../../i18n/categories';
+import { localizePath } from '../../i18n/routes';
+import { useT } from '../../i18n/ui';
+import { getPublishedGuides } from '../../lib/guides';
+import { buildBreadcrumbJsonLd } from '../../lib/seo';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const t = useT(locale);
+const guides = await getPublishedGuides(locale);
+const path = localizePath('/guides/', locale);
+
+const breadcrumbs = [
+  { label: t('common.home'), href: localizePath('/', locale) },
+  { label: t('nav.guides') },
+];
+---
+
+<BaseLayout
+  title={isEn ? 'Travel & Tax Refund Guides' : '해외여행 · 직구 · 면세 가이드'}
+  description={
+    isEn
+      ? 'Practical guides for Japan tax refunds (Nov 2026 scheme), China Alipay/WeChat 3% fees, and overseas ATM/DCC costs.'
+      : '중국 알리페이·위챗페이 수수료, 입국 면세한도 800달러, 해외직구 목록통관, 일본 택스프리 환급 절차를 정리한 가이드 목록입니다.'
+  }
+  path={path}
+  locale={locale}
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs)]}
+>
+  <Breadcrumbs items={breadcrumbs} />
+
+  <header class="max-w-3xl">
+    <h1 class="text-[clamp(1.5rem,5vw,2.25rem)] font-bold tracking-tight text-text">
+      {isEn ? 'Travel & Tax Refund Guides' : '여행 · 직구 · 면세 가이드'}
+    </h1>
+    <p class="mt-2 text-base text-sub">
+      {
+        isEn
+          ? 'Step-by-step rules and fee breakdowns. Jump straight into each calculator from the guide.'
+          : '결제 수수료와 통관·환급 기준을 상황별로 정리했습니다. 각 글에서 바로 계산기로 이동해 내 금액을 확인할 수 있습니다.'
+      }
+    </p>
+  </header>
+
+  <nav aria-label={isEn ? 'Category filter' : '카테고리 필터'} class="mt-6 flex items-center gap-2 overflow-x-auto pb-2">
+    <a
+      href={path}
+      aria-current="page"
+      class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white"
+    >
+      {isEn ? `All (${guides.length})` : `전체 (${guides.length})`}
+    </a>
+    {
+      CATEGORIES.filter((cat) => !isEn || guides.some((g) => g.data.category === cat.key)).map((cat) => {
+        const count = guides.filter((g) => g.data.category === cat.key).length;
+        return (
+          <a
+            href={localizePath(`/guides/category/${cat.slug}/`, locale)}
+            class="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-border bg-bg px-4 text-sm font-semibold text-text hover:border-primary hover:text-primary"
+          >
+            {cat.labels[locale]} ({count})
+          </a>
+        );
+      })
+    }
+  </nav>
+
+  <section aria-label={isEn ? 'Guide list' : '가이드 목록'} class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {guides.map((guide) => <GuideCard guide={guide} locale={locale} />)}
+  </section>
+</BaseLayout>

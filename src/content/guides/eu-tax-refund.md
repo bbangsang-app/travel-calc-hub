@@ -1,7 +1,9 @@
 ---
 title: "유럽 국가별 VAT율과 택스프리 환급액 비교"
 description: "프랑스 20%·이탈리아 22%·독일 19% 등 유럽 주요 국가의 표준 VAT율과 실제 환급액, 마지막 출국 국가 공항 절차를 정리했습니다."
-category: "택스프리"
+category: "tax-refund"
+locale: "ko"
+translationKey: "eu-tax-refund"
 publishedAt: 2026-11-29
 keywords: ["유럽 택스프리", "프랑스 20%", "이탈리아 22%", "파블로 키오스크"]
 relatedTools: ["japan-tax-refund", "duty-free-800"]

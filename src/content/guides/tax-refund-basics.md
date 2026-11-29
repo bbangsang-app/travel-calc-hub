@@ -1,7 +1,9 @@
 ---
 title: "해외 택스프리 환급, 실제로 얼마나 돌려받나"
 description: "유럽 사후 환급과 일본 2026-11-01 리펀드 방식의 차이, 포함 세액 역산 공식과 대행 수수료 구조를 국가별로 정리했습니다."
-category: "택스프리"
+category: "tax-refund"
+locale: "ko"
+translationKey: "tax-refund-basics"
 publishedAt: 2026-11-29
 updatedAt: 2026-11-29
 keywords: ["택스프리 계산", "VAT 환급", "환급 수수료", "사후면세", "리펀드 방식"]

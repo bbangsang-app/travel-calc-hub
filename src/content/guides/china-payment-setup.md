@@ -1,7 +1,9 @@
 ---
 title: "외국인 알리페이·위챗페이 등록과 결제 한도 정리"
 description: "출국 전 여권 실명인증, 해외카드·유니온페이 등록 순서와 위챗페이·알리페이 건당·연간 결제 한도 차이를 정리했습니다."
-category: "결제"
+category: "payment"
+locale: "ko"
+translationKey: "china-payment-setup"
 publishedAt: 2026-11-29
 keywords: ["알리페이 등록", "위챗페이 여권인증", "중국 결제한도", "유니온페이 등록"]
 relatedTools: ["china-payment-fee"]

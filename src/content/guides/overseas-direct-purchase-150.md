@@ -1,7 +1,9 @@
 ---
 title: "해외직구 150달러 목록통관과 합산과세 기준 정리"
 description: "일반 국가 150달러, 미국 발송 200달러 목록통관 기준과 초과 시 운임·보험료 포함 과세, 합산과세 주의점을 정리했습니다."
-category: "직구"
+category: "direct"
+locale: "ko"
+translationKey: "overseas-direct-purchase-150"
 publishedAt: 2026-11-29
 keywords: ["목록통관 150달러", "미국 200달러", "합산과세", "해외직구 관세"]
 relatedTools: ["customs-150"]

@@ -1,7 +1,9 @@
 ---
 title: "해외결제·DCC·일본 ATM 880엔(2026-12-16~) 총비용 비교"
 description: "2026-12-16부터 이온은행(AEON) ATM 해외카드 출금 수수료가 건당 880엔으로 변경됩니다. 카드 현지통화 결제, DCC, ATM, 환전 총비용을 비교했습니다."
-category: "결제"
+category: "payment"
+locale: "ko"
+translationKey: "fx-dcc-atm-fees"
 publishedAt: 2026-11-29
 keywords: ["이온은행 ATM 880엔", "일본 ATM 수수료", "DCC 원화결제", "트래블카드 수수료", "해외결제 비교"]
 relatedTools: ["fx-dcc-atm"]

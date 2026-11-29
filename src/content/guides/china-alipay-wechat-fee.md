@@ -1,7 +1,9 @@
 ---
 title: "중국 알리페이·위챗페이 수수료, 200위안 기준 계산법"
 description: "건당 200위안 이하는 수수료 무료, 초과 시 결제금액 전체에 3%가 부과됩니다. 유니온페이 면제 조건과 분할 결제 절감액을 정리했습니다."
-category: "결제"
+category: "payment"
+locale: "ko"
+translationKey: "china-payment-fees"
 publishedAt: 2026-11-29
 keywords: ["알리페이 수수료", "위챗페이 3%", "200위안", "중국 여행 결제"]
 relatedTools: ["china-payment-fee"]
