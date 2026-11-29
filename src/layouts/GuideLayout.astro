@@ -153,3 +153,24 @@ const linkedTools = relatedTools.map((id) => TOOLS[id]).filter(Boolean);
     <AdSlot slot="bottom" />
   </article>
 </BaseLayout>
+
+<script>
+  document.querySelectorAll('.guide-prose table').forEach((table) => {
+    if (table.parentElement?.classList.contains('table-scroll-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'table-scroll-wrap';
+    const hint = document.createElement('p');
+    hint.className = 'table-scroll-hint';
+    hint.textContent = '좌우로 넘겨 보세요 →';
+    table.parentNode?.insertBefore(wrap, table);
+    wrap.appendChild(hint);
+    wrap.appendChild(table);
+
+    const checkOverflow = () => {
+      const overflows = table.scrollWidth > table.clientWidth + 2;
+      wrap.classList.toggle('is-scrollable', overflows);
+    };
+    checkOverflow();
+    window.addEventListener('resize', checkOverflow, { passive: true });
+  });
+</script>

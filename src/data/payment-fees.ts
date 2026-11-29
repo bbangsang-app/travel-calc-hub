@@ -26,3 +26,8 @@ export const PAYMENT = {
   source: SOURCES.wechatFee.url,
   checkedAt: SOURCES.wechatFee.checkedAt,
 } as const;
+
+export function isUnionpayPromoActive(now: Date = new Date()): boolean {
+  const untilEnd = new Date(`${PAYMENT.unionpayKrPromo.until}T23:59:59+09:00`);
+  return PAYMENT.unionpayKrPromo.waived && now.getTime() <= untilEnd.getTime();
+}

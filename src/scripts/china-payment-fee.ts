@@ -1,4 +1,4 @@
-import { PAYMENT } from '../data/payment-fees';
+import { isUnionpayPromoActive, PAYMENT } from '../data/payment-fees';
 import { formatCny, formatKrw } from '../lib/format';
 
 export interface PaymentOptionResult {
@@ -48,8 +48,9 @@ export function calculateChinaPaymentFees(params: {
   const platformFeeKrw = feeCny * rate;
   const cardFeeKrw = baseKrw * (cardRatePercent / 100);
 
+  const promoActive = isUnionpayPromoActive();
   const totalA = baseKrw + platformFeeKrw + cardFeeKrw;
-  const unionpayPlatformFee = PAYMENT.unionpayKrPromo.waived ? 0 : platformFeeKrw;
+  const unionpayPlatformFee = promoActive ? 0 : platformFeeKrw;
   const totalB = baseKrw + unionpayPlatformFee + cardFeeKrw;
 
   const splitCount = isOverLimit ? Math.ceil(amountCny / PAYMENT.freeLimitCny) : 1;
@@ -78,9 +79,9 @@ export function calculateChinaPaymentFees(params: {
     {
       key: 'B',
       label: 'B. 한국발행 유니온페이',
-      subLabel: PAYMENT.unionpayKrPromo.waived
-        ? `프로모션 면제 (~${PAYMENT.unionpayKrPromo.until})`
-        : '프로모션 종료 기준',
+      subLabel: promoActive
+        ? `프로모션 면제 (~${PAYMENT.unionpayKrPromo.until} 확인분)`
+        : `프로모션 종료 (${PAYMENT.unionpayKrPromo.until})`,
       baseKrw,
       platformFeeKrw: unionpayPlatformFee,
       cardFeeKrw,
@@ -131,7 +132,6 @@ export function calculateChinaPaymentFees(params: {
     },
   ];
 
-  // A~D 중 최저가 수단을 기본 추천(직접 입력 E가 0원일 때 왜곡 방지)
   const coreOptions = options.slice(0, 4);
   const bestCoreOption = coreOptions.reduce((best, cur) =>
     cur.totalKrw < best.totalKrw ? cur : best,
@@ -163,14 +163,17 @@ export function initChinaPaymentCalculator(): void {
   const customFeeInput = document.getElementById('custom-fee-krw') as HTMLInputElement | null;
 
   const errorBox = document.getElementById('calc-error');
-  const resultSection = document.getElementById('calc-results');
   const bannerEl = document.getElementById('calc-banner');
   const bannerSubEl = document.getElementById('calc-banner-sub');
   const gaugeBarEl = document.getElementById('gauge-bar');
   const gaugeBadgeEl = document.getElementById('gauge-badge');
   const gaugeTextEl = document.getElementById('gauge-text');
   const splitBoxEl = document.getElementById('split-guide');
+  const cardsEl = document.getElementById('comparison-cards');
   const tbodyEl = document.getElementById('comparison-tbody');
+
+  const mobileLabelEl = document.getElementById('mobile-bar-label');
+  const mobileValueEl = document.getElementById('mobile-bar-value');
 
   if (!amountInput || !rateInput || !cardRateInput || !cashSpreadInput || !customFeeInput) {
     return;
@@ -195,12 +198,18 @@ export function initChinaPaymentCalculator(): void {
         errorBox.textContent = '결제 금액(위안)과 환율(원/위안)은 0보다 큰 숫자를 입력해 주세요.';
         errorBox.classList.remove('hidden');
       }
-      if (resultSection) resultSection.classList.add('opacity-50');
+      if (bannerEl) bannerEl.textContent = '입력을 확인해 주세요';
+      if (bannerSubEl) bannerSubEl.textContent = '—';
+      if (gaugeTextEl) gaugeTextEl.textContent = '—';
+      if (splitBoxEl) splitBoxEl.classList.add('hidden');
+      if (cardsEl) cardsEl.innerHTML = '';
+      if (tbodyEl) tbodyEl.innerHTML = '';
+      if (mobileLabelEl) mobileLabelEl.textContent = '중국 결제 수수료';
+      if (mobileValueEl) mobileValueEl.textContent = '입력을 확인해 주세요';
       return;
     }
 
     if (errorBox) errorBox.classList.add('hidden');
-    if (resultSection) resultSection.classList.remove('opacity-50');
 
     const out = calculateChinaPaymentFees({
       amountCny,
@@ -210,7 +219,6 @@ export function initChinaPaymentCalculator(): void {
       customFeeKrw,
     });
 
-    // 결론 배너
     if (bannerEl && bannerSubEl) {
       const best = out.bestCoreOption;
       if (best.key === 'A' || best.savingsVsA < 1) {
@@ -225,7 +233,6 @@ export function initChinaPaymentCalculator(): void {
       }
     }
 
-    // 200위안 게이지 (최대 400위안을 100%로 스케일, 200위안 지점이 50%)
     if (gaugeBarEl && gaugeBadgeEl && gaugeTextEl) {
       const ratio = Math.min(100, Math.round((amountCny / (PAYMENT.freeLimitCny * 2)) * 100));
       gaugeBarEl.style.width = `${ratio}%`;
@@ -244,7 +251,6 @@ export function initChinaPaymentCalculator(): void {
       }
     }
 
-    // 분할 안내
     if (splitBoxEl) {
       if (out.isOverLimit && out.splitSavingsKrw >= 1) {
         splitBoxEl.textContent = `200위안씩 ${out.splitCount}회로 나누어 결제하면 ${formatKrw(out.splitSavingsKrw)} 아낄 수 있습니다 (가맹점 협조 필요).`;
@@ -254,7 +260,51 @@ export function initChinaPaymentCalculator(): void {
       }
     }
 
-    // 비교 표
+    // 모바일 카드 스택
+    if (cardsEl) {
+      cardsEl.innerHTML = out.options
+        .map((opt) => {
+          const isBest = opt.key === out.bestCoreOption.key;
+          const badgeCls =
+            opt.badgeTone === 'success'
+              ? 'bg-emerald-100 text-emerald-800'
+              : opt.badgeTone === 'warn'
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-surface text-sub';
+
+          const savingsText =
+            opt.key === 'A'
+              ? '기준 수단'
+              : opt.savingsVsA > 0
+                ? `A 대비 ${formatKrw(opt.savingsVsA)} 절감`
+                : opt.savingsVsA < 0
+                  ? `A 대비 +${formatKrw(Math.abs(opt.savingsVsA))}`
+                  : 'A와 동일';
+
+          const feeDetail =
+            opt.key === 'D'
+              ? `환전 스프레드 ${formatKrw(opt.cardFeeKrw)}`
+              : opt.key === 'E'
+                ? `직접 입력 ${formatKrw(opt.platformFeeKrw)}`
+                : `플랫폼 ${formatKrw(opt.platformFeeKrw)} + 카드 ${formatKrw(opt.cardFeeKrw)}`;
+
+          return `<li class="min-h-[72px] rounded-2xl border p-4 ${isBest ? 'border-emerald-300 bg-emerald-50/40' : 'border-border bg-bg'}">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-sm font-semibold text-text">${opt.label}</span>
+              <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${isBest ? '최저' : opt.badgeText}</span>
+            </div>
+            <p class="mt-1.5 text-xl font-bold tabular-nums text-text">${formatKrw(opt.totalKrw)}</p>
+            <p class="mt-1 text-[13px] text-sub">수수료 ${formatKrw(opt.totalFeeKrw)} · ${savingsText}</p>
+            <details class="mt-2 text-xs text-sub">
+              <summary class="cursor-pointer font-medium hover:text-primary">수수료 상세 보기</summary>
+              <p class="mt-1 pt-1">원화 환산액 ${formatKrw(opt.baseKrw)} / ${feeDetail}</p>
+            </details>
+          </li>`;
+        })
+        .join('');
+    }
+
+    // 데스크톱 비교 표
     if (tbodyEl) {
       tbodyEl.innerHTML = out.options
         .map((opt) => {
@@ -307,6 +357,11 @@ export function initChinaPaymentCalculator(): void {
         })
         .join('');
     }
+
+    if (mobileLabelEl && mobileValueEl) {
+      mobileLabelEl.textContent = `최저 · ${out.bestCoreOption.label.replace(/^[A-E]\.\s*/, '')}`;
+      mobileValueEl.textContent = formatKrw(out.bestCoreOption.totalKrw);
+    }
   };
 
   inputs.forEach((input) => {
@@ -319,7 +374,6 @@ export function initChinaPaymentCalculator(): void {
     });
   });
 
-  // 빠른 금액 버튼
   root.querySelectorAll<HTMLButtonElement>('[data-preset-cny]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const val = btn.getAttribute('data-preset-cny');
