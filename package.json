@@ -1,0 +1,36 @@
+{
+  "name": "travel-calc-hub",
+  "version": "1.0.0",
+  "description": "해외여행 · 해외직구 · 면세/택스프리를 다루는 **가이드 + 웹 계산기 허브**입니다. 글을 읽다가 바로 계산기로 넘어가 숫자를 확인하고, 다시 관련 가이드로 이어지는 구조를 목표로 합니다.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bbangsang-app/travel-calc-hub.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/bbangsang-app/travel-calc-hub/issues"
+  },
+  "homepage": "https://github.com/bbangsang-app/travel-calc-hub#readme",
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}
