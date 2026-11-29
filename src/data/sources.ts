@@ -78,4 +78,10 @@ export const SOURCES = {
     url: 'https://www.aeonbank.co.jp/atm/card/securities-credit/oversea/fee/',
     checkedAt: '2026-11-29',
   },
+  incheonSimplifiedRate: {
+    id: 'incheon-simplified-rate',
+    label: '인천공항본부세관 — 여행자 휴대품 간이세율표',
+    url: 'https://www2.customs.go.kr/incheon_airport/cm/cntnts/cntntsView.do?cntntsId=6920',
+    checkedAt: '2026-11-29',
+  },
 } as const satisfies Record<string, SourceEntry>;
