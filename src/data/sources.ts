@@ -66,4 +66,16 @@ export const SOURCES = {
     url: 'https://www.centrair.jp/ko/taxrefund/index.html',
     checkedAt: '2026-11-29',
   },
+  aeonAtmEn: {
+    id: 'aeon-atm-en',
+    label: 'AEON Bank — 해외 발행 카드 ATM 이용 및 수수료 안내',
+    url: 'https://www.aeonbank.co.jp/atm/en/page02/',
+    checkedAt: '2026-11-29',
+  },
+  aeonAtmFee: {
+    id: 'aeon-atm-fee',
+    label: 'AEON Bank — 해외카드 ATM 이용 시간 및 수수료 상세',
+    url: 'https://www.aeonbank.co.jp/atm/card/securities-credit/oversea/fee/',
+    checkedAt: '2026-11-29',
+  },
 } as const satisfies Record<string, SourceEntry>;
