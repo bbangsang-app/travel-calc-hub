@@ -48,4 +48,22 @@ export const SOURCES = {
     url: 'https://www.nts.go.kr/',
     checkedAt: '2026-11-29',
   },
+  japanTaxRefund: {
+    id: 'japan-tax-refund',
+    label: '일본 관광청 — 소비세 면세 제도(2026-11-01 리펀드 방식) 안내',
+    url: 'https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00021.html',
+    checkedAt: '2026-11-29',
+  },
+  japanCustomsRefund: {
+    id: 'japan-customs-refund',
+    label: '일본 세관 — 외국인 여행자 면세 수속 안내',
+    url: 'https://www.customs.go.jp/kaigairyoko/taxrefund/jpn.htm',
+    checkedAt: '2026-11-29',
+  },
+  japanAirportKiosk: {
+    id: 'japan-airport-kiosk',
+    label: '중부국제공항 센트레아 — 세금 환급 절차 안내',
+    url: 'https://www.centrair.jp/ko/taxrefund/index.html',
+    checkedAt: '2026-11-29',
+  },
 } as const satisfies Record<string, SourceEntry>;
