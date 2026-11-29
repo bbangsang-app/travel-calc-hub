@@ -2,7 +2,7 @@
 title: "외국인 알리페이·위챗페이 등록과 결제 한도 정리"
 description: "출국 전 여권 실명인증, 해외카드·유니온페이 등록 순서와 위챗페이·알리페이 건당·연간 결제 한도 차이를 정리했습니다."
 category: "결제"
-publishedAt: 2025-11-29
+publishedAt: 2026-11-29
 keywords: ["알리페이 등록", "위챗페이 여권인증", "중국 결제한도", "유니온페이 등록"]
 relatedTools: ["china-payment-fee"]
 faq:
@@ -25,7 +25,7 @@ faq:
 3. **결제 카드 2장 이상 등록**: 비자·마스터카드 1장과 한국 발행 유니온페이 카드 1장을 함께 등록해 두면 한 카드가 일시 거절될 때 즉시 전환할 수 있습니다.
 4. **소액 테스트 또는 앱 권한 확인**: 카메라(QR 스캔)와 위치 권한을 허용해 두어야 현지 매장에서 빠르게 결제할 수 있습니다.
 
-## 2. 참고 결제 한도 비교 (기준일 2025-11-29)
+## 2. 참고 결제 한도 비교 (기준일 2026-11-29)
 
 해외카드를 연결했을 때 적용되는 한도는 본인인증 단계와 카드사 자체 한도에 따라 달라집니다. 아래 수치는 일반적인 참고 기준이며 실제 한도는 앱 내 안내 화면이 우선합니다.
 
@@ -56,6 +56,6 @@ faq:
 
 ## 참고한 기준
 
-- 기준일: 2025-11-29 (앱 정책 및 카드사 기준에 따라 변동 가능)
+- 기준일: 2026-11-29 (앱 정책 및 카드사 기준에 따라 변동 가능)
 - 출처: <a href="https://cs.help.wechat.com/hc/ko-kr/articles/11975770896271" target="_blank" rel="noopener noreferrer nofollow">WeChat 고객센터 해외카드 결제 안내</a>
 - 출처: <a href="https://m.unionpayintl.com/cardholderServ/serviceCenter/wap/merchant/900530376767?type=1" target="_blank" rel="noopener noreferrer nofollow">UnionPay International 한국 발행 카드 프로모션 안내</a>

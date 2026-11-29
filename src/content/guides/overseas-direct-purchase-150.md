@@ -2,7 +2,7 @@
 title: "해외직구 150달러 목록통관과 합산과세 기준 정리"
 description: "일반 국가 150달러, 미국 발송 200달러 목록통관 기준과 초과 시 운임·보험료 포함 과세, 합산과세 주의점을 정리했습니다."
 category: "직구"
-publishedAt: 2025-11-29
+publishedAt: 2026-11-29
 keywords: ["목록통관 150달러", "미국 200달러", "합산과세", "해외직구 관세"]
 relatedTools: ["duty-free"]
 faq:
@@ -56,6 +56,6 @@ faq:
 
 ## 참고한 기준
 
-- 기준일: 2025-11-29 (관세청 고시환율 및 FTA 원산지·통관 규정에 따라 변동 가능)
+- 기준일: 2026-11-29 (관세청 고시환율 및 FTA 원산지·통관 규정에 따라 변동 가능)
 - 출처: <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?mi=2835&cntntsId=827" target="_blank" rel="noopener noreferrer nofollow">관세청 해외직구 통관 안내</a>
 - 출처: <a href="https://www.customs.go.kr/kcs/ad/tax/BuyTaxCalculation.do" target="_blank" rel="noopener noreferrer nofollow">관세청 해외직구 예상세액 조회</a>

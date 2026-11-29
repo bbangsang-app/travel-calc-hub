@@ -17,5 +17,5 @@ export const site = {
       bottom: '0000000000',
     },
   },
-  dataCheckedAt: '2025-11-29',
+  dataCheckedAt: '2026-11-29',
 } as const;

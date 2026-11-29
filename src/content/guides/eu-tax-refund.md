@@ -2,7 +2,7 @@
 title: "유럽 국가별 VAT율과 택스프리 환급액 비교"
 description: "프랑스 20%·이탈리아 22%·독일 19% 등 유럽 주요 국가의 표준 VAT율과 실제 환급액, 마지막 출국 국가 공항 절차를 정리했습니다."
 category: "택스프리"
-publishedAt: 2025-11-29
+publishedAt: 2026-11-29
 keywords: ["유럽 택스프리", "프랑스 20%", "이탈리아 22%", "파블로 키오스크"]
 relatedTools: ["duty-free"]
 faq:
@@ -54,6 +54,6 @@ EU 회원국을 연속으로 이동할 때는 모든 국가에서 개별적으�
 
 ## 참고한 기준
 
-- 기준일: 2025-11-29 (각국 세법 및 공항 환급 절차 변경 가능)
+- 기준일: 2026-11-29 (각국 세법 및 공항 환급 절차 변경 가능)
 - 출처: <a href="https://www.global-taxfree.com/" target="_blank" rel="noopener noreferrer nofollow">글로벌텍스프리 사후면세 제도 안내</a>
 - 출처: <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?mi=2829&cntntsId=821" target="_blank" rel="noopener noreferrer nofollow">관세청 여행자 휴대품 면세 범위 안내</a>

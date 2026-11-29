@@ -2,7 +2,7 @@
 title: "입국 면세한도 800달러, 주류·담배·향수 계산법 총정리"
 description: "여행자 기본 면세 800달러와 병수 제한이 폐지된 주류 2리터·400달러 기준, 자진신고 30% 감면 계산법을 알기 쉽게 정리했습니다."
 category: "면세"
-publishedAt: 2025-11-29
+publishedAt: 2026-11-29
 keywords: ["면세한도 800달러", "주류 2리터", "자진신고 감면", "입국 면세"]
 relatedTools: ["duty-free"]
 faq:
@@ -53,6 +53,6 @@ faq:
 
 ## 참고한 기준
 
-- 기준일: 2025-11-29 (법령 및 관세청 고시 개정 여부에 따라 변동 가능)
+- 기준일: 2026-11-29 (법령 및 관세청 고시 개정 여부에 따라 변동 가능)
 - 출처: <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?mi=2829&cntntsId=821" target="_blank" rel="noopener noreferrer nofollow">관세청 여행자 휴대품 면세 범위 안내</a>
 - 출처: <a href="https://www.customs.go.kr/kcs/ad/tax/BuyTaxCalculation.do" target="_blank" rel="noopener noreferrer nofollow">관세청 예상세액 조회</a>

@@ -2,7 +2,7 @@
 title: "면세점(Duty Free)과 택스프리(Tax Free) 차이 정리"
 description: "공항·시내 면세점(Duty Free)과 시내 사후면세점(Tax Free)의 세금 구조, 구매 조건, 한국 입국 면세한도 적용 방식을 비교했습니다."
 category: "면세"
-publishedAt: 2025-11-29
+publishedAt: 2026-11-29
 keywords: ["면세점 차이", "사후면세점", "Duty Free", "Tax Free"]
 relatedTools: ["duty-free"]
 faq:
@@ -56,6 +56,6 @@ Duty Free는 세관의 통제를 받는 보세 판매장이기 때문에 관세�
 
 ## 참고한 기준
 
-- 기준일: 2025-11-29 (관세청 휴대품 면세 규정 및 각국 환급 제도 변동 가능)
+- 기준일: 2026-11-29 (관세청 휴대품 면세 규정 및 각국 환급 제도 변동 가능)
 - 출처: <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?mi=2829&cntntsId=821" target="_blank" rel="noopener noreferrer nofollow">관세청 여행자 휴대품 면세 범위 안내</a>
 - 출처: <a href="https://www.global-taxfree.com/" target="_blank" rel="noopener noreferrer nofollow">글로벌텍스프리 사후면세 제도 안내</a>

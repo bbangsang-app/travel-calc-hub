@@ -2,7 +2,7 @@
 title: "일본 택스프리 10% 환급 실전 절차와 주의점"
 description: "일본 소비세 10% 면세 조건(5,000엔 이상), 매장 즉시 면세와 대행 수수료 차이, 소모품 개봉 금지 규정을 정리했습니다."
 category: "택스프리"
-publishedAt: 2025-11-29
+publishedAt: 2026-11-29
 keywords: ["일본 택스리펀", "일본 소비세 10%", "돈키호테 면세", "일본 여행 면세"]
 relatedTools: ["duty-free"]
 faq:
@@ -52,6 +52,6 @@ faq:
 
 ## 참고한 기준
 
-- 기준일: 2025-11-29 (일본 면세 제도 개정 일정에 따라 향후 사후 환급 전환 등 변동 가능)
+- 기준일: 2026-11-29 (일본 면세 제도 개정 일정에 따라 향후 사후 환급 전환 등 변동 가능)
 - 출처: <a href="https://www.global-taxfree.com/" target="_blank" rel="noopener noreferrer nofollow">글로벌텍스프리 사후면세 제도 안내</a>
 - 출처: <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?mi=2829&cntntsId=821" target="_blank" rel="noopener noreferrer nofollow">관세청 여행자 휴대품 면세 범위 안내</a>
