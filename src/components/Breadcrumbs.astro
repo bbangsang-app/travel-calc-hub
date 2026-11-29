@@ -6,22 +6,31 @@ interface Props {
 }
 
 const { items } = Astro.props;
+const hasMiddle = items.length >= 3;
 ---
 
-<nav aria-label="현재 위치" class="mb-4 text-sm text-sub">
-  <ol class="flex flex-wrap items-center gap-1.5">
+<nav aria-label="현재 위치" class="mb-3 text-sm text-sub sm:mb-4">
+  <ol class="flex items-center gap-1.5 overflow-hidden">
     {
       items.map((item, idx) => {
+        const isFirst = idx === 0;
         const isLast = idx === items.length - 1;
+        const isMiddle = hasMiddle && !isFirst && !isLast;
         return (
-          <li class="inline-flex items-center gap-1.5">
-            {idx > 0 && <span aria-hidden="true" class="text-border">›</span>}
+          <li class={`${isMiddle ? 'hidden sm:inline-flex' : 'inline-flex'} min-w-0 items-center gap-1.5`}>
+            {idx > 0 && <span aria-hidden="true" class="shrink-0 text-border">›</span>}
             {item.href && !isLast ? (
-              <a href={item.href} class="inline-flex min-h-[44px] items-center hover:text-primary sm:min-h-0">
+              <a
+                href={item.href}
+                class="inline-flex min-h-[44px] items-center whitespace-nowrap hover:text-primary sm:min-h-0"
+              >
                 {item.label}
               </a>
             ) : (
-              <span aria-current={isLast ? 'page' : undefined} class={isLast ? 'font-medium text-text' : ''}>
+              <span
+                aria-current={isLast ? 'page' : undefined}
+                class={isLast ? 'max-w-[14rem] truncate font-medium text-text sm:max-w-none' : 'whitespace-nowrap'}
+              >
                 {item.label}
               </span>
             )}
