@@ -18,7 +18,7 @@ faq:
     a: "Seven Bank (inside 7-Eleven) and Japan Post Bank (Yucho) ATMs are widely used alternatives, though operator fees vary by card network and time—always check the fee screen before confirming."
 ---
 
-Every time you pay at a terminal or pull cash from an overseas ATM, small percentage fees and hidden exchange-rate markups quietly add up. With **AEON Bank introducing an 880 JPY foreign card ATM fee starting December 16, 2026**, choosing the wrong payment or withdrawal method in Japan has become noticeably more expensive. Compare all four options side by side using the [FX, DCC & ATM Fee Calculator](/en/tools/fx-dcc-atm/).
+With **AEON Bank introducing an 880 JPY foreign card ATM fee starting December 16, 2026**, choosing the wrong payment or withdrawal method in Japan is much costlier. Compare local card pay, DCC, ATM, and cash exchange side by side in the [FX, DCC & ATM Fee Calculator](/en/tools/fx-dcc-atm/).
 
 ## 1. AEON Bank's 880 JPY Fee Starting December 16, 2026
 
@@ -50,6 +50,7 @@ For most travelers, the lowest-cost approach is:
 1. **Pay by card in local currency** whenever cards are accepted, ideally using a card with 0% foreign transaction fees.
 2. **Keep cash needs minimal** for cash-only ramen shops, shrines, and transit card top-ups.
 3. **Check ATM operator screens carefully**: Alternatives like Seven Bank (7-Eleven) or Japan Post Bank ATMs may charge lower or different operator fees depending on your card network—never blindly press Accept without reading the fee prompt.
+4. **Disable DCC before departure if possible**: Some card issuers let you block home-currency overseas transactions directly in their mobile app, preventing accidental DCC charges at busy airport counters or restaurants.
 
 ## Frequently Asked Questions
 

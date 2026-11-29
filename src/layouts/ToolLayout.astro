@@ -89,7 +89,7 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <div class="flex items-center justify-between gap-2">
-    <Breadcrumbs items={breadcrumbs} />
+    <Breadcrumbs items={breadcrumbs} locale={locale} />
     <span class="inline-flex shrink-0 items-center rounded-full bg-primary-weak px-2.5 py-0.5 text-[11px] font-semibold text-primary sm:hidden">
       {locale === 'en' ? `Checked ${site.dataCheckedAt}` : `기준 ${site.dataCheckedAt}`}
     </span>

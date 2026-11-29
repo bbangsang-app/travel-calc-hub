@@ -1,6 +1,12 @@
 import type { Locale } from './config';
 
-export const KO_ONLY_PATHS = ['/tools/duty-free-800/', '/tools/customs-150/', '/tools/duty-free/'];
+export const KO_ONLY_PATHS = [
+  '/tools/duty-free-800/',
+  '/tools/customs-150/',
+  '/tools/duty-free/',
+  '/guides/category/duty-free/',
+  '/guides/category/direct/',
+];
 
 export function stripLocalePrefix(path: string): string {
   if (path === '/en' || path === '/en/') return '/';

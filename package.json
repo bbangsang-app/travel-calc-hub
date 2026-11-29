@@ -12,7 +12,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "check:guides": "node scripts/check-guides.mjs"
+    "check:guides": "node scripts/check-guides.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "repository": {
     "type": "git",

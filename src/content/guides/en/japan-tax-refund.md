@@ -21,7 +21,7 @@ faq:
     a: "You must depart Japan and complete customs confirmation within 90 days of the purchase date."
 ---
 
-Starting **November 1, 2026**, Japan overhauled its tourist tax-free shopping system. Stores no longer deduct consumption tax at the register. Instead, you pay the full tax-included price in the store and receive your refund only after Japan Customs confirms your items are leaving the country. You can estimate your exact net payout in yen or USD/EUR using the [Japan Tax Refund Calculator](/en/tools/japan-tax-refund/).
+Starting **November 1, 2026**, Japan replaced instant store discounts with a **refund-on-departure scheme**—you pay tax-included prices at checkout and claim your refund after Japan Customs confirms export. Estimate your net payout in the [Japan Tax Refund Calculator](/en/tools/japan-tax-refund/).
 
 ## 1. What Changed on November 1, 2026
 

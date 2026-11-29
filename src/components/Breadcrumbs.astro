@@ -1,15 +1,17 @@
 ---
+import type { Locale } from '../i18n/config';
 import type { BreadcrumbItem } from '../lib/seo';
 
 interface Props {
   items: BreadcrumbItem[];
+  locale?: Locale;
 }
 
-const { items } = Astro.props;
+const { items, locale = 'ko' } = Astro.props;
 const hasMiddle = items.length >= 3;
 ---
 
-<nav aria-label="현재 위치" class="mb-3 text-sm text-sub sm:mb-4">
+<nav aria-label={locale === 'en' ? 'Breadcrumb' : '현재 위치'} class="mb-3 text-sm text-sub sm:mb-4">
   <ol class="flex items-center gap-1.5 overflow-hidden">
     {
       items.map((item, idx) => {
