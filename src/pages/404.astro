@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="페이지를 찾을 수 없습니다"
+  description="요청하신 페이지가 존재하지 않거나 이동되었습니다. 홈, 계산기 또는 가이드 목록에서 원하는 정보를 찾아보세요."
+  path="/404.html"
+  noindex={true}
+>
+  <section class="mx-auto max-w-xl py-12 text-center">
+    <p class="text-sm font-semibold text-primary">404 NOT FOUND</p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight text-text sm:text-3xl">
+      페이지를 찾을 수 없습니다
+    </h1>
+    <p class="mt-3 text-base text-sub">
+      주소가 잘못 입력되었거나 페이지가 이동되었을 수 있습니다. 아래 바로가기를 이용해 주세요.
+    </p>
+
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <a
+        href="/"
+        class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:opacity-95"
+      >
+        홈으로 이동하기
+      </a>
+      <a
+        href="/tools/"
+        class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border bg-bg px-5 py-2.5 text-sm font-semibold text-text hover:bg-surface"
+      >
+        계산기 허브 보기
+      </a>
+      <a
+        href="/guides/"
+        class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border bg-bg px-5 py-2.5 text-sm font-semibold text-text hover:bg-surface"
+      >
+        가이드 목록 보기
+      </a>
+    </div>
+  </section>
+</BaseLayout>

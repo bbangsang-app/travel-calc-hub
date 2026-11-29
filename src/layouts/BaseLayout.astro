@@ -1,0 +1,96 @@
+---
+import '../styles/global.css';
+import { site } from '../config/site';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { buildCanonical, buildOgImageUrl, buildTitle } from '../lib/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown> | null | undefined>;
+}
+
+const {
+  title,
+  description = site.description,
+  path = Astro.url.pathname,
+  ogType = 'website',
+  ogImage,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = buildTitle(title);
+const canonicalUrl = buildCanonical(path);
+const ogImageUrl = buildOgImageUrl(ogImage);
+
+const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).filter(
+  (item): item is Record<string, unknown> => Boolean(item),
+);
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ko_KR" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {
+      jsonLdList.map((schema) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
+
+    {
+      site.adsense.enabled && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsense.client}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body class="flex min-h-screen flex-col bg-bg text-text">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+    >
+      본문으로 바로가기
+    </a>
+
+    <SiteHeader currentPath={path} />
+
+    <main id="main-content" class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
+      <slot />
+    </main>
+
+    <SiteFooter />
+  </body>
+</html>

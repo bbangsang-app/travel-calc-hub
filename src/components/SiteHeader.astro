@@ -1,0 +1,58 @@
+---
+import { site } from '../config/site';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+const navItems = [
+  { label: '가이드', href: '/guides/', match: '/guides' },
+  { label: '계산기', href: '/tools/', match: '/tools' },
+  { label: '소개', href: '/about/', match: '/about' },
+];
+---
+
+<header class="border-b border-border bg-bg">
+  <div class="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <a
+      href="/"
+      class="inline-flex min-h-[44px] items-center gap-2.5 self-start text-lg font-bold tracking-tight text-text hover:text-primary"
+    >
+      <svg class="h-7 w-7 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#2563eb" />
+        <rect x="7" y="6" width="18" height="20" rx="3" fill="#ffffff" />
+        <rect x="10" y="9" width="12" height="4" rx="1" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2" />
+        <circle cx="11.5" cy="17" r="1.3" fill="#2563eb" />
+        <circle cx="16" cy="17" r="1.3" fill="#2563eb" />
+        <circle cx="20.5" cy="17" r="1.3" fill="#0ea5e9" />
+        <circle cx="11.5" cy="21.5" r="1.3" fill="#2563eb" />
+        <circle cx="16" cy="21.5" r="1.3" fill="#2563eb" />
+        <circle cx="20.5" cy="21.5" r="1.3" fill="#059669" />
+      </svg>
+      <span>{site.name}</span>
+    </a>
+
+    <nav aria-label="주 메뉴" class="-mx-1 flex items-center gap-1 overflow-x-auto pb-1 sm:mx-0 sm:pb-0">
+      {
+        navItems.map((item) => {
+          const isActive = currentPath.startsWith(item.match);
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class={`inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3.5 text-sm font-semibold whitespace-nowrap transition-colors ${
+                isActive
+                  ? 'bg-primary-weak text-primary'
+                  : 'text-sub hover:bg-surface hover:text-text'
+              }`}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+  </div>
+</header>

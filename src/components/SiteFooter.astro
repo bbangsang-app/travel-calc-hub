@@ -1,0 +1,22 @@
+---
+import { site } from '../config/site';
+---
+
+<footer class="mt-16 border-t border-border bg-surface">
+  <div class="mx-auto max-w-5xl px-4 py-8 text-sm text-sub">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="font-semibold text-text">{site.name}</p>
+        <p class="mt-1">데이터 기준일: {site.dataCheckedAt}</p>
+      </div>
+      <nav aria-label="푸터 메뉴" class="flex flex-wrap gap-x-5 gap-y-2">
+        <a href="/about/" class="inline-flex min-h-[44px] items-center hover:text-primary">소개</a>
+        <a href="/privacy/" class="inline-flex min-h-[44px] items-center hover:text-primary">개인정보처리방침</a>
+        <a href="/contact/" class="inline-flex min-h-[44px] items-center hover:text-primary">문의</a>
+      </nav>
+    </div>
+    <p class="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-sub">
+      본 사이트의 계산 결과와 가이드는 일반적인 기준을 바탕으로 한 참고용 정보이며, 실제 결제 청구액·관세·환급액은 카드사 정책, 환율, 세관 판단 및 매장 조건에 따라 달라질 수 있습니다. 최종 확인은 공식 기관 및 해당 서비스 안내를 참고하시기 바랍니다.
+    </p>
+  </div>
+</footer>
