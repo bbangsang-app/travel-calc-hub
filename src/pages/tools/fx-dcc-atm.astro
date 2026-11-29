@@ -1,0 +1,213 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
+import NumberField from '../../components/NumberField.astro';
+import { AEON_ATM, FX_CURRENCIES, FX_DEFAULTS } from '../../data/atm-fees';
+import type { FaqItem } from '../../lib/seo';
+
+const faq: FaqItem[] = [
+  {
+    q: '이온은행(AEON) ATM 880엔 수수료는 언제부터 적용되나요?',
+    a: `${AEON_ATM.since} 출금분부터 일본 외에서 발급된 Visa·Mastercard·UnionPay 카드에 1건당 ${AEON_ATM.feeJpy}엔(세금 포함)이 부과됩니다. ${AEON_ATM.since} 이전 이용분은 종전과 동일하며, ${AEON_ATM.excludedBrandsNote}입니다.`,
+  },
+  {
+    q: 'DCC 원화 결제를 왜 피해야 하나요?',
+    a: '해외 매장이나 ATM에서 원화(KRW) 결제를 선택하면 가맹점·결제사가 자체 환율에 보통 3~8% 안팎의 마크업을 얹어 청구합니다. 항상 현지 통화(JPY, USD, EUR 등)를 선택하는 것이 유리합니다.',
+  },
+  {
+    q: '트래블카드로 일본 ATM에서 뽑으면 수수료가 완전히 0원인가요?',
+    a: '트래블카드는 한국 카드사(발급사) 측 해외 ATM 인출 수수료를 면제해 주는 것이며, 현지 ATM 기기 운영사가 부과하는 기기 이용료(예: 2026-12-16부터 이온은행 880엔)는 별도로 부과될 수 있습니다.',
+  },
+];
+---
+
+<ToolLayout
+  toolId="fx-dcc-atm"
+  title="해외결제 · DCC · ATM 총비용 계산기"
+  description="현지 통화 카드 결제, DCC 원화 결제, 2026-12-16 이온은행 ATM 880엔 인출, 현금 환전의 총비용과 손익분기를 한 화면에서 비교합니다."
+  ogImage="/og/default.png"
+  faq={faq}
+  relatedLimit={3}
+>
+  <div slot="calculator" id="fx-dcc-atm-calc" class="space-y-5">
+    <div class="rounded-2xl border border-border bg-bg p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-text">결제 · 인출 조건 입력</h2>
+        <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+          이온 ATM 880엔 ({AEON_ATM.since}~)
+        </span>
+      </div>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="flex flex-col gap-1.5">
+          <label for="fx-currency" class="text-sm font-semibold text-text">현지 통화</label>
+          <select
+            id="fx-currency"
+            class="min-h-[44px] w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-base font-medium text-text focus:border-primary focus:outline-none"
+          >
+            {Object.entries(FX_CURRENCIES).map(([code, meta]) => (
+              <option value={code} selected={code === FX_DEFAULTS.currency}>
+                {meta.label}
+              </option>
+            ))}
+          </select>
+          <p class="text-xs text-sub">통화를 바꾸면 기본 환율이 자동 채워집니다</p>
+        </div>
+
+        <NumberField
+          id="fx-amount"
+          label="결제 금액 (현지 통화)"
+          unit="현지화"
+          value={FX_DEFAULTS.amountLocal}
+          help="카드 결제 vs DCC vs 환전 비교 기준 금액"
+        />
+        <NumberField
+          id="fx-rate"
+          label="기준 환율 (원/100엔 또는 1단위)"
+          unit="원"
+          value={FX_DEFAULTS.rateKrwPerUnit}
+          help="JPY는 100엔당 원화, 그 외 통화는 1단위당 원화"
+        />
+        <NumberField
+          id="fx-dcc-krw"
+          label="DCC 제시 원화 금액 (선택)"
+          unit="원"
+          value=""
+          help="단말기에 뜬 원화 결제 제시액 입력 시 마크업 계산"
+        />
+        <NumberField
+          id="fx-card-rate"
+          label="카드 해외이용 수수료율"
+          unit="%"
+          value={FX_DEFAULTS.cardFeeRatePercent}
+          help="트래블카드 0% / 일반 카드 약 1.0% 내외"
+        />
+        <NumberField
+          id="fx-cash-spread"
+          label="현금 환전 스프레드"
+          unit="%"
+          value={FX_DEFAULTS.cashSpreadPercent}
+          help="은행 환율 우대 후 스프레드 (보통 1.0~1.75%)"
+        />
+      </div>
+
+      <div class="mt-5 border-t border-border pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-text">ATM 인출 조건</h3>
+          <div class="flex flex-wrap gap-1.5">
+            {FX_DEFAULTS.atmFeePresetsJpy.map((fee) => (
+              <button
+                type="button"
+                data-atm-fee-preset={fee}
+                class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+              >
+                기기 {fee}엔
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <NumberField
+            id="fx-atm-amount"
+            label="ATM 총 인출 금액"
+            unit="현지화"
+            value={FX_DEFAULTS.atmAmountJpy}
+            help="이온은행 1회 한도 50,000엔"
+          />
+          <NumberField
+            id="fx-atm-count"
+            label="인출 횟수"
+            unit="회"
+            value={FX_DEFAULTS.atmCount}
+            help="100,000엔 인출 시 2회"
+          />
+          <NumberField
+            id="fx-atm-device-fee"
+            label="ATM 기기 수수료 (1회당)"
+            unit="현지화"
+            value={FX_DEFAULTS.atmDeviceFeeJpy}
+            help={`${AEON_ATM.since}부터 이온은행 880엔`}
+          />
+          <NumberField
+            id="fx-atm-issuer-fee"
+            label="카드사 ATM 수수료 (1회당)"
+            unit="원"
+            value={FX_DEFAULTS.atmCardIssuerFeeKrw}
+            help="트래블카드 0원 / 일반카드 약 3,000원"
+          />
+        </div>
+      </div>
+
+      <p
+        id="calc-error"
+        role="alert"
+        class="mt-4 hidden rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-800"
+      ></p>
+    </div>
+
+    <div
+      id="calc-results"
+      role="status"
+      aria-live="polite"
+      class="scroll-mt-20 space-y-4 rounded-2xl border border-primary bg-bg p-5 shadow-xs"
+    >
+      <div class="rounded-xl bg-primary-weak p-4">
+        <p id="fx-banner" class="text-base font-bold text-text sm:text-lg">계산 중...</p>
+        <p id="fx-banner-sub" class="mt-1 text-sm text-sub"></p>
+      </div>
+
+      <p
+        id="fx-dcc-warn"
+        class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900"
+      ></p>
+
+      <p id="fx-atm-note" class="rounded-xl border border-border bg-surface px-4 py-3 text-xs font-medium text-text"></p>
+
+      <!-- 모바일 카드 스택 -->
+      <ul id="fx-cards" class="space-y-3 sm:hidden" aria-label="결제 수단별 총비용 비교"></ul>
+
+      <!-- 데스크톱 표 -->
+      <div class="hidden overflow-x-auto rounded-xl border border-border sm:block">
+        <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-border bg-surface text-xs font-semibold text-sub">
+              <th class="sticky left-0 bg-surface px-3 py-3">수단</th>
+              <th class="px-3 py-3">조건/비율</th>
+              <th class="px-3 py-3">수수료</th>
+              <th class="px-3 py-3">총액</th>
+              <th class="px-3 py-3">최저 대비</th>
+            </tr>
+          </thead>
+          <tbody id="fx-tbody" class="divide-y divide-border"></tbody>
+        </table>
+      </div>
+
+      <p class="text-xs leading-relaxed text-sub">
+        안내: 이온은행 880엔 수수료는 <strong>{AEON_ATM.since}부터</strong> 적용되며({AEON_ATM.excludedBrandsNote}),
+        세븐은행·유초은행 등 다른 ATM도 기기 이용료가 붙을 수 있으므로 출금 전 화면에 뜨는 금액을 확인하세요.
+      </p>
+    </div>
+  </div>
+
+  <div slot="explanation">
+    <h2>이온은행(AEON) ATM 880엔과 손익분기 계산</h2>
+    <p>
+      {AEON_ATM.since}부터 일본 이온은행 ATM에서 일본 외 발급 Visa·Mastercard·UnionPay 카드로 현금을 출금하면
+      1건당 {AEON_ATM.feeJpy}엔(세금 포함)의 기기 수수료가 부과됩니다. 1회 출금 한도가 50,000엔이므로
+      50,000엔을 뽑을 때 실효 수수료율은 1.76%이지만, 10,000엔만 뽑으면 8.8%로 급증합니다.
+    </p>
+    <p>
+      현금 환전 스프레드가 1.5%라면 <code>880엔 ÷ 0.015 = 약 58,667엔</code> 이상을 한 번에 인출해야 현금 환전보다
+      유리해지는데, 이온은행 1회 한도가 50,000엔이기 때문에 소액 인출은 가급적 피하고 카드 현지통화 결제 또는
+      사전 환전을 우선 고려하는 것이 합리적입니다.
+    </p>
+  </div>
+
+  <MobileResultBar slot="mobile-bar" defaultLabel="최저 비용" defaultValue="—" />
+</ToolLayout>
+
+<script>
+  import { initFxDccAtmCalculator } from '../../scripts/fx-dcc-atm';
+  initFxDccAtmCalculator();
+</script>

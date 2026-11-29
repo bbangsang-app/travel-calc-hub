@@ -4,7 +4,7 @@ description: "2026-12-16부터 이온은행(AEON) ATM 해외카드 출금 수수
 category: "결제"
 publishedAt: 2026-11-29
 keywords: ["이온은행 ATM 880엔", "일본 ATM 수수료", "DCC 원화결제", "트래블카드 수수료", "해외결제 비교"]
-relatedTools: ["china-payment-fee"]
+relatedTools: ["fx-dcc-atm"]
 faq:
   - q: "이온은행 ATM 880엔 수수료는 언제부터, 어떤 카드에 적용되나요?"
     a: "2026년 12월 16일부터 일본 외에서 발급된 Visa·Mastercard·UnionPay 카드에 출금 1건당 880엔(세금 포함)이 부과됩니다. 2026-12-16 이전 이용분은 종전과 동일하며, JCB·Discover는 해당 공지 기준 미포함입니다."

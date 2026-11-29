@@ -1,0 +1,162 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import ToolTabs from '../../components/ToolTabs.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
+import NumberField from '../../components/NumberField.astro';
+import { CUSTOMS } from '../../data/customs';
+import { SOURCES } from '../../data/sources';
+import type { FaqItem } from '../../lib/seo';
+
+const faq: FaqItem[] = [
+  {
+    q: '입국 면세한도 800달러에는 국내 면세점 구매액도 포함되나요?',
+    a: '네. 출국 시 국내 면세점에서 구매해 다시 들여오는 물품과 해외 현지에서 구매한 물품의 가격을 모두 합산해 1인당 미화 800달러를 기준으로 계산합니다.',
+  },
+  {
+    q: '주류는 이제 2병 넘게 사도 되나요?',
+    a: '2025년 3월 21일부터 주류 병수 제한(기존 2병)이 폐지되어 총 용량 2리터 이하이고 총 가격 미화 400달러 이하라면 병 수와 무관하게 별도 면세가 적용됩니다.',
+  },
+  {
+    q: '자진신고를 하면 세금을 얼마나 감면받나요?',
+    a: '입국 시 세관에 자진신고하면 산출된 관세의 30%(최대 20만 원 한도)를 감면받을 수 있습니다. 반대로 미신고 적발 시 40% 가산세가 부과됩니다.',
+  },
+];
+---
+
+<ToolLayout
+  toolId="duty-free-800"
+  title="입국 휴대품 면세한도 800달러 계산기"
+  description="여행자 기본 면세 800달러와 주류(2L·400달러)·담배·향수 별도 한도, 자진신고 30% 감면 예상 세액을 확인합니다."
+  ogImage="/og/duty-free.png"
+  faq={faq}
+  relatedLimit={3}
+  parentBreadcrumb={{ label: '면세·택스프리 허브', href: '/tools/duty-free/' }}
+>
+  <ToolTabs slot="tabs" active="duty-free-800" />
+
+  <div slot="calculator" id="duty-free-800-calc" class="space-y-5">
+    <div class="rounded-2xl border border-border bg-bg p-5 shadow-xs">
+      <h2 class="text-lg font-bold text-text">입국 휴대품 정보 입력</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <NumberField
+          id="c-goods-usd"
+          label="기본 물품 합계"
+          unit="USD"
+          value={CUSTOMS.defaults.goodsUsd}
+          help="해외 + 국내 면세점 구매 합산 (주류·담배·향수 제외)"
+        />
+        <NumberField
+          id="c-alcohol-usd"
+          label="주류 총 금액"
+          unit="USD"
+          value={CUSTOMS.defaults.alcoholUsd}
+          help="2L·400달러 동시 충족 시 면세 (병수 제한 폐지)"
+        />
+        <NumberField
+          id="c-alcohol-l"
+          label="주류 총 용량"
+          unit="L"
+          value={CUSTOMS.defaults.alcoholL}
+          help="예: 750ml 2병 = 1.5L"
+        />
+        <NumberField
+          id="c-tobacco-packs"
+          label="담배 수량"
+          unit="갑"
+          value={CUSTOMS.defaults.tobaccoPacks}
+          help="1갑=20개비 기준, 10갑(200개비)까지 면세"
+        />
+        <NumberField
+          id="c-perfume-ml"
+          label="향수 총 용량"
+          unit="ml"
+          value={CUSTOMS.defaults.perfumeMl}
+          help="100ml 이하 면세"
+        />
+        <NumberField
+          id="c-usd-rate"
+          label="적용 환율"
+          unit="원/USD"
+          value={CUSTOMS.defaults.usdRateKrw}
+          help="과세환율 참고치 (직접 수정 가능)"
+        />
+        <NumberField
+          id="c-duty-rate"
+          label="간이 세율 (추정용)"
+          unit="%"
+          value={CUSTOMS.defaults.dutyRatePercent}
+          help="품목별 상이 (여행자 휴대품 간이세율 15~18% 등)"
+        />
+      </div>
+
+      <label class="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm font-semibold text-text">
+        <input
+          id="c-self-report"
+          type="checkbox"
+          checked
+          class="h-5 w-5 rounded border-border text-primary focus:ring-primary"
+        />
+        <span>세관 자진신고 예정 (산출세액 30% 감면, 최대 20만 원)</span>
+      </label>
+    </div>
+
+    <div
+      id="calc-results"
+      role="status"
+      aria-live="polite"
+      class="scroll-mt-20 space-y-4 rounded-2xl border border-primary bg-bg p-5 shadow-xs"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-text">기본 면세 (800달러) 판정</h3>
+        <span id="c-basic-badge" class="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+          면세
+        </span>
+      </div>
+      <p id="c-basic-text" class="text-sm text-sub"></p>
+
+      <div>
+        <h4 class="text-sm font-bold text-text">별도 면세 품목 판정</h4>
+        <ul id="c-special-list" class="mt-2 space-y-2"></ul>
+        <p class="mt-2 text-xs text-sub">
+          만 19세 미만 미성년자는 주류 및 담배 별도 면세가 적용되지 않습니다. 농림축수산물·한약재는 전체 취득가격 10만 원 이내 별도 기준이 있습니다.
+        </p>
+      </div>
+
+      <div id="c-tax-summary" class="rounded-xl bg-primary-weak p-4"></div>
+
+      <p class="text-xs leading-relaxed text-sub">
+        위 세액은 품목별 개별세(주세·교육세·개별소비세)를 단순화한 <strong>간이 추정치</strong>입니다.
+        정확한 금액은{' '}
+        <a
+          href={SOURCES.koreaCustomsTaxCalc.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          class="font-semibold text-primary underline"
+        >
+          관세청 예상세액 조회
+        </a>
+        에서 확인하세요.
+      </p>
+    </div>
+  </div>
+
+  <div slot="explanation">
+    <h2>입국 휴대품 면세 (800달러) 기준과 계산 예시</h2>
+    <p>
+      해외여행 후 한국에 입국할 때 여행자 1인당 기본 면세 범위는 미화 800달러입니다. 이 한도는 해외 현지 구매분과
+      국내 면세점 구매분을 모두 합산해 적용합니다. 주류(2리터 이하 및 400달러 이하), 담배(궐련 200개비), 향수(100ml 이하)는
+      기본 800달러와 별도로 면세가 인정됩니다.
+    </p>
+    <ul>
+      <li><strong>예시 1</strong>: 국내 면세점 300달러 + 해외 쇼핑 500달러 = 총 800달러 → 기본 면세 한도 이내로 세금 0원.</li>
+      <li><strong>예시 2</strong>: 일반 물품 1,000달러(초과 200달러) + 위스키 1L 300달러 → 주류는 별도 면세, 기본 물품 초과분 200달러에 대해서만 자진신고 시 30% 감면 적용.</li>
+    </ul>
+  </div>
+
+  <MobileResultBar slot="mobile-bar" defaultLabel="기본 면세 판정" defaultValue="면세 (0원)" />
+</ToolLayout>
+
+<script>
+  import { initDutyFree800Calculator } from '../../scripts/duty-free-800';
+  initDutyFree800Calculator();
+</script>

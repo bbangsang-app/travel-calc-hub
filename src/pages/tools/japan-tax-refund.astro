@@ -1,0 +1,200 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import ToolTabs from '../../components/ToolTabs.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
+import NumberField from '../../components/NumberField.astro';
+import { JP_REFUND_DEFAULTS, VAT } from '../../data/tax-refund';
+import { SOURCES } from '../../data/sources';
+import type { FaqItem } from '../../lib/seo';
+
+const faq: FaqItem[] = [
+  {
+    q: '2026년 11월 1일부터 일본 면세 계산이 왜 달라졌나요?',
+    a: '2026-11-01 구매분부터 매장에서 세금을 빼고 결제하는 방식이 폐지되고, 세금 포함 가격으로 결제한 뒤 출국 시 공항 세관 확인을 거쳐 환급받는 리펀드 방식으로 전환되었습니다.',
+  },
+  {
+    q: '면세 최소 구매 금액 5,000엔은 세금 포함인가요, 세전인가요?',
+    a: '같은 매장에서 같은 날 세전(세금 제외) 5,000엔 이상 구매해야 면세 대상이 됩니다. 세금 포함 가격 기준으로는 10% 품목 약 5,500엔, 8% 품목 약 5,400엔 이상입니다.',
+  },
+  {
+    q: '수수료가 없는 매장도 있고 떼는 매장도 있나요?',
+    a: '네. 일본 신제도에서 환급 처리 방식과 수수료(상품가의 일정 비율, 환급액 비율 등)는 매장·환급 대행사에 따라 다르므로 실제 구매 전 매장 안내를 확인하는 것이 안전합니다.',
+  },
+];
+---
+
+<ToolLayout
+  toolId="japan-tax-refund"
+  title="일본 택스프리 리펀드 계산기"
+  description="2026-11-01 시행 일본 리펀드 방식 기준으로 소비세(10%·8%) 상당액에서 수수료를 뺀 실제 환급액과 실환급률을 계산합니다."
+  ogImage="/og/duty-free.png"
+  faq={faq}
+  relatedLimit={3}
+  parentBreadcrumb={{ label: '면세·택스프리 허브', href: '/tools/duty-free/' }}
+>
+  <ToolTabs slot="tabs" active="japan-tax-refund" />
+
+  <div slot="calculator" id="japan-tax-refund-calc" class="space-y-5">
+    <div class="rounded-2xl border border-border bg-bg p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-text">구매 금액 · 수수료 입력</h2>
+        <span class="inline-flex items-center rounded-full bg-primary-weak px-2.5 py-0.5 text-xs font-semibold text-primary">
+          2026-11-01 리펀드 신제도
+        </span>
+      </div>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <NumberField
+          id="jp-amount-jpy"
+          label="구매 금액 (세금 포함)"
+          unit="엔"
+          value={JP_REFUND_DEFAULTS.purchaseJpy}
+          help={`같은 매장·같은 날 세전 ${VAT.JP.minPurchaseJpy.toLocaleString('ko-KR')}엔 이상 대상`}
+        />
+
+        <fieldset class="flex flex-col gap-1.5">
+          <legend class="text-sm font-semibold text-text">소비세율</legend>
+          <div class="flex gap-2">
+            <label class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-bg px-3 text-sm font-semibold text-text has-[:checked]:border-primary has-[:checked]:bg-primary-weak has-[:checked]:text-primary">
+              <input type="radio" name="jp-tax-rate" value="10" checked class="sr-only" />
+              <span>10% (일반)</span>
+            </label>
+            <label class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-bg px-3 text-sm font-semibold text-text has-[:checked]:border-primary has-[:checked]:bg-primary-weak has-[:checked]:text-primary">
+              <input type="radio" name="jp-tax-rate" value="8" class="sr-only" />
+              <span>8% (식품)</span>
+            </label>
+          </div>
+          <p class="text-xs text-sub">10%와 8%가 섞인 영수증은 세율별로 나뉩니다</p>
+        </fieldset>
+
+        <NumberField
+          id="jp-fx-rate"
+          label="적용 환율"
+          unit="원/100엔"
+          value={JP_REFUND_DEFAULTS.jpy100RateKrw}
+          help="원화 환산 참고용 (직접 수정 가능)"
+        />
+        <NumberField
+          id="jp-fee-price"
+          label="수수료 — 상품가의 %"
+          unit="%"
+          value={JP_REFUND_DEFAULTS.feePercentOfPrice}
+          help="프리셋: 매장 직접 0% / 백화점 사례 1.55%"
+        />
+        <NumberField
+          id="jp-fee-tax"
+          label="수수료 — 환급액의 %"
+          unit="%"
+          value={JP_REFUND_DEFAULTS.feePercentOfTax}
+          help="예: 특정 쇼핑몰 공지 사례 4.25% (매장별 상이)"
+        />
+        <NumberField
+          id="jp-fee-fixed"
+          label="고정 수수료"
+          unit="엔"
+          value={JP_REFUND_DEFAULTS.fixedFeeJpy}
+          help="건당 정액 수수료가 있을 때 입력"
+        />
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-sub">수수료 예시 프리셋:</span>
+        <button
+          type="button"
+          data-jp-fee-preset
+          data-fee-price="0"
+          data-fee-tax="0"
+          class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+        >
+          수수료 없음 (0%)
+        </button>
+        <button
+          type="button"
+          data-jp-fee-preset
+          data-fee-price="1.55"
+          data-fee-tax="0"
+          class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+        >
+          백화점 카운터 사례 (상품가 1.55%)
+        </button>
+        <button
+          type="button"
+          data-jp-fee-preset
+          data-fee-price="1.5"
+          data-fee-tax="4.25"
+          class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+        >
+          대행 혼합 사례 (1.5% + 세액 4.25%)
+        </button>
+      </div>
+
+      <p
+        id="calc-error"
+        role="alert"
+        class="mt-4 hidden rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-800"
+      ></p>
+    </div>
+
+    <div
+      id="calc-results"
+      role="status"
+      aria-live="polite"
+      class="scroll-mt-20 space-y-4 rounded-2xl border border-primary bg-bg p-5 shadow-xs"
+    >
+      <div class="rounded-xl bg-primary-weak p-4">
+        <p id="jp-banner" class="text-lg font-bold tabular-nums text-text sm:text-xl">
+          실환급 2,727엔 (9.1%)
+        </p>
+        <p id="jp-banner-sub" class="mt-1 text-sm text-sub"></p>
+      </div>
+
+      <div id="jp-breakdown" class="space-y-2 rounded-xl border border-border bg-surface p-4"></div>
+
+      <p id="jp-krw-box" class="text-sm font-medium text-text"></p>
+
+      <p
+        id="jp-warn-box"
+        class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+      ></p>
+
+      <div class="rounded-xl border border-border bg-surface p-4">
+        <h3 class="text-sm font-bold text-text">출국 당일 4단계 체크리스트 (2026-11-01~)</h3>
+        <ol class="mt-2 list-decimal space-y-1 pl-4 text-xs leading-relaxed text-sub">
+          <li><strong>짐 부치기 전 세관 확인</strong>: 체크인·위탁 전에 공항 면세수속 단말(또는 Visit Japan Web)에서 여권 스캔</li>
+          <li><strong>GREEN / RED 확인</strong>: RED 판정 시 세관 창구에 구매 물품 실물 제시</li>
+          <li><strong>구매일로부터 90일 이내 출국</strong> 및 현지 사용·소비 금지(영수증 1건 단위 판정)</li>
+          <li><strong>환급 수령</strong>: 공항 카운터(엔화 현금) 또는 매장·대행사 카드·QR 입금</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div slot="explanation">
+    <h2>2026-11-01 일본 택스프리 리펀드 계산 구조</h2>
+    <p>
+      2026년 11월 1일부터 일본 면세는 매장에서 세금 포함 가격으로 결제한 뒤 출국 시 세관의 반출 확인을 거쳐
+      소비세 상당액을 돌려받는 리펀드 방식으로 운영됩니다. 30,000엔(10% 세율 포함)을 결제했을 때 포함된 소비세 상당액은
+      <code>30,000 × 0.1 / 1.1 = 2,727엔</code>(결제액의 9.09%)입니다.
+    </p>
+    <p>
+      여기에 매장이나 환급 대행사가 수수료를 떼는 경우 실환급액이 줄어듭니다. 예를 들어 상품가의 1.55%(465엔)를 수수료로
+      차감하면 실환급액은 <code>2,262엔</code>(실환급률 7.54%)이 되며, 상품가 1.5% + 세액의 4.25%가 적용되는 사례에서는
+      <code>2,161엔</code>(7.20%) 수준으로 내려갑니다. 공항 현금 환급 시 엔화로만 지급되는 곳이 많아 원화로 재환전하면
+      환전 스프레드가 추가로 발생할 수 있습니다.
+    </p>
+
+    <h2>출국 전 반드시 알아야 할 3가지 규칙</h2>
+    <ul>
+      <li><strong>위탁 수하물 전 세관 확인</strong>: 수하물을 먼저 부쳐버리면 RED 판정 시 물품을 제시할 수 없어 환급이 거절됩니다.</li>
+      <li><strong>밀봉·50만 엔 상한 폐지, 현지 소비는 여전히 금지</strong>: 특수 밀봉 봉투는 없어졌지만 현지에서 먹거나 쓰면 해당 영수증 전체가 환급 불가 됩니다.</li>
+      <li><strong>공식 출처</strong>: 세부 절차는 <a href={SOURCES.japanTaxRefund.url} target="_blank" rel="noopener noreferrer nofollow">일본 관광청 안내</a> 및 <a href={SOURCES.japanCustomsRefund.url} target="_blank" rel="noopener noreferrer nofollow">일본 세관 안내</a>를 확인하세요.</li>
+    </ul>
+  </div>
+
+  <MobileResultBar slot="mobile-bar" defaultLabel="실환급 (9.1%)" defaultValue="2,727엔" />
+</ToolLayout>
+
+<script>
+  import { initJapanTaxRefundCalculator } from '../../scripts/japan-tax-refund';
+  initJapanTaxRefundCalculator();
+</script>

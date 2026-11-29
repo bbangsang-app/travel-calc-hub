@@ -5,7 +5,7 @@ category: "택스프리"
 publishedAt: 2026-11-29
 updatedAt: 2026-11-29
 keywords: ["일본 택스프리", "2026년 11월 면세", "일본 리펀드 방식", "Visit Japan Web 세관", "일본 소비세 환급"]
-relatedTools: ["duty-free"]
+relatedTools: ["japan-tax-refund"]
 faq:
   - q: "일본에서 면세 받으려면 최소 얼마 이상 사야 하나요?"
     a: "같은 매장, 같은 날 세전(세금 제외) 5,000엔 이상 구매해야 면세 대상이 됩니다. 2026-11-01부터 일반물품과 소모품 구분이 없어져 한 매장에서 산 물건을 합산해 5,000엔 기준을 적용합니다."

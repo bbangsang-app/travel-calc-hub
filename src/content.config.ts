@@ -10,7 +10,17 @@ const guides = defineCollection({
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
     keywords: z.array(z.string()).default([]),
-    relatedTools: z.array(z.enum(['china-payment-fee', 'duty-free'])).default([]),
+    relatedTools: z
+      .array(
+        z.enum([
+          'japan-tax-refund',
+          'china-payment-fee',
+          'fx-dcc-atm',
+          'duty-free-800',
+          'customs-150',
+        ]),
+      )
+      .default([]),
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     draft: z.boolean().default(false),
   }),

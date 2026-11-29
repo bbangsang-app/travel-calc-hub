@@ -4,7 +4,7 @@ description: "공항·시내 면세점(Duty Free)과 시내 사후면세점(Tax 
 category: "면세"
 publishedAt: 2026-11-29
 keywords: ["면세점 차이", "사후면세점", "Duty Free", "Tax Free"]
-relatedTools: ["duty-free"]
+relatedTools: ["duty-free-800", "japan-tax-refund"]
 faq:
   - q: "Duty Free에서 산 물건과 Tax Free로 환급받은 물건을 합쳐서 800달러인가요?"
     a: "네. 한국 입국 세관에서는 해외 현지 매장(Tax Free 포함) 구매액과 국내·외 공항 면세점(Duty Free) 구매액을 모두 합산해 1인당 800달러 면세한도를 적용합니다."

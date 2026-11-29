@@ -1,0 +1,195 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import ToolTabs from '../../components/ToolTabs.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
+import NumberField from '../../components/NumberField.astro';
+import { DIRECT, SIMPLIFIED_RATES } from '../../data/customs';
+import type { FaqItem } from '../../lib/seo';
+
+const faq: FaqItem[] = [
+  {
+    q: '해외직구 150달러(미국 200달러)를 넘기면 초과분만 과세되나요?',
+    a: '아니요. 해외직구 목록통관 한도를 초과하면 초과분이 아니라 물품가격에 국제운송료와 보험료를 더한 전체 과세가격에 대해 관세와 부가세(10%)가 부과됩니다.',
+  },
+  {
+    q: '프리셋의 기본관세율(13%·8%)과 간이세율(18%·15%)은 무엇이 다른가요?',
+    a: '해외직구(목록통관 초과)는 기본관세율 + 부가세 10%를 순차 계산하는 것이 원칙입니다. 반면 여행자 휴대품이나 일부 국제우편물에는 관세와 부가세를 하나로 합친 간이세율(의류·신발 18%, 일반 물품 15% 등)이 적용될 수 있습니다.',
+  },
+  {
+    q: '건강기능식품이나 화장품도 미국 발송이면 200달러까지 면세인가요?',
+    a: '아니요. 식품·건강기능식품·의약품·기능성 화장품·검역·전파인증 대상 등은 목록통관 배제 품목이므로 미국 발송이라도 일반수입신고(150달러 기준)가 적용됩니다.',
+  },
+];
+---
+
+<ToolLayout
+  toolId="customs-150"
+  title="해외직구 목록통관 · 관부가세 계산기"
+  description="일반 국가 150달러·미국 200달러 목록통관 기준과 초과 시 운임 합산 관·부가세, 간이세율 비교까지 한 번에 계산합니다."
+  ogImage="/og/duty-free.png"
+  faq={faq}
+  relatedLimit={3}
+  parentBreadcrumb={{ label: '면세·택스프리 허브', href: '/tools/duty-free/' }}
+>
+  <ToolTabs slot="tabs" active="customs-150" />
+
+  <div slot="calculator" id="customs-150-calc" class="space-y-5">
+    <div class="rounded-2xl border border-border bg-bg p-5 shadow-xs">
+      <h2 class="text-lg font-bold text-text">해외직구 주문 정보 입력</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <NumberField
+          id="d-price-usd"
+          label="물품가격 (현지 세금·내국 배송비 포함)"
+          unit="USD"
+          value={DIRECT.defaults.priceUsd}
+          help="목록통관 기준 판단 시 한국행 국제운송료·보험료 제외"
+        />
+        <NumberField
+          id="d-shipping-usd"
+          label="국제운송료 · 보험료 (선택)"
+          unit="USD"
+          value={DIRECT.defaults.shippingUsd}
+          help="면세 한도 초과 시 과세가격에 합산됩니다"
+        />
+        <NumberField
+          id="d-duty-rate"
+          label="품목 기본관세율"
+          unit="%"
+          value={DIRECT.defaults.dutyRatePercent}
+          help="기본관세율 기준 (FTA 원산지 증명 시 더 낮을 수 있음)"
+        />
+        <NumberField
+          id="d-usd-rate"
+          label="적용 환율"
+          unit="원/USD"
+          value={DIRECT.defaults.usdRateKrw}
+          help="관세청 주간 고시환율 참고치"
+        />
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-sub">기본관세율 프리셋:</span>
+        {DIRECT.presets.map((p) => (
+          <button
+            type="button"
+            data-duty-preset={p.rate}
+            class="min-h-[36px] rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-text hover:border-primary hover:text-primary"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      <label class="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm font-semibold text-text">
+        <input
+          id="d-us-origin"
+          type="checkbox"
+          class="h-5 w-5 rounded border-border text-primary focus:ring-primary"
+        />
+        <span>미국 발송 목록통관 물품 (면세 기준 200달러 적용)</span>
+      </label>
+    </div>
+
+    <div
+      id="calc-results"
+      role="status"
+      aria-live="polite"
+      class="scroll-mt-20 space-y-4 rounded-2xl border border-primary bg-bg p-5 shadow-xs"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-text">직구 통관 · 과세 판정</h3>
+        <span id="d-status-badge" class="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+          목록통관 면세
+        </span>
+      </div>
+      <p id="d-headline" class="rounded-xl bg-primary-weak p-4 text-sm font-bold text-text"></p>
+      <div id="d-breakdown" class="space-y-2 rounded-xl border border-border bg-surface p-4"></div>
+
+      <p
+        id="d-min-collection-note"
+        class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900"
+      >
+        안내: 산출 세액이 10,000원 미만이면 관세법 제40조(소액 징수 면제)에 따라 실제로는 고지되지 않을 수 있습니다.
+      </p>
+
+      <!-- 비교 박스: 직구 기본관세 vs 휴대품·우편물 간이세율 -->
+      <div class="rounded-xl border border-border bg-surface p-3.5 text-xs leading-relaxed text-sub">
+        <p class="font-semibold text-text">제도 구분 안내 (1건 기준)</p>
+        <p class="mt-1">
+          이 계산기는 <strong>해외직구 통관(기본관세 + 부가세 10%)</strong> 1건 기준입니다. 같은 날 같은 판매자에게 분할 주문해
+          함께 반입되면 합산과세 될 수 있으며, 세관의 품목분류(HS)와 통관 시점 고시환율에 따라 실제 세액이 달라집니다.
+        </p>
+      </div>
+
+      <details class="rounded-xl border border-border bg-surface p-4">
+        <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text sm:min-h-0">
+          <span>간이세율(18% · 15%)로 계산하면? (휴대품·국제우편 비교)</span>
+          <svg class="h-5 w-5 shrink-0 text-sub" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </summary>
+        <div class="mt-3 space-y-2 border-t border-border pt-3 text-xs leading-relaxed text-sub">
+          <p id="d-simplified-compare" class="font-medium text-text"></p>
+          <p>
+            여행자 휴대품 및 수입신고 제외 국제우편물은 관세·부가세를 합친 단일 <strong>간이세율</strong>(의류·신발 18%,
+            전자제품·화장품 등 그 밖의 물품 15%, 고급 시계·가방 별도 누진)이 적용될 수 있습니다.
+          </p>
+        </div>
+      </details>
+
+      <div class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
+        <p class="font-semibold">주의: 목록통관 배제 품목 및 관세청 공식 조회</p>
+        <p class="mt-1">
+          식품·건강기능식품·의약품·기능성 화장품·검역/전파인증 대상은 미국 발송이라도 200달러 특례가 적용되지 않습니다.
+          정확한 세액은{' '}
+          <a
+            href={DIRECT.customsLookupUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            class="font-semibold underline"
+          >
+            관세청 해외직구물품 예상세액 조회
+          </a>
+          에서 물품가격과 품목을 입력해 확인하세요.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div slot="explanation">
+    <h2>해외직구 목록통관 (150달러 · 미국 200달러)과 간이세율 차이</h2>
+    <p>
+      개인이 자가사용 목적으로 해외 쇼핑몰에서 구매할 때 일반 국가는 물품가격 150달러 이하, 미국에서 직접 발송되는
+      일반 물품은 200달러 이하까지 관세와 부가세가 면제됩니다. 한도를 1달러라도 초과하면 국제운송료·보험료까지 합산한
+      전체 과세가격에 <strong>기본관세율</strong>을 곱한 뒤, <code>(과세가격 + 관세) × 10%</code>의 부가세를 더합니다.
+    </p>
+
+    <h2>관세법 시행령 [별표 2] 주요 간이세율 참고표</h2>
+    <p>
+      여행자 휴대품이나 국제우편물에 적용되는 간이세율은 관세·부가세를 한 번에 매기는 단일 세율입니다(고급 시계·가방, 주류·담배 등 일부 제외).
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>품명</th>
+          <th>간이세율</th>
+        </tr>
+      </thead>
+      <tbody>
+        {SIMPLIFIED_RATES.items.map((item) => (
+          <tr>
+            <td>{item.label}</td>
+            <td>{item.ratePercent !== null ? `${item.ratePercent}%` : item.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <MobileResultBar slot="mobile-bar" defaultLabel="통관 판정" defaultValue="—" />
+</ToolLayout>
+
+<script>
+  import { initCustoms150Calculator } from '../../scripts/customs-150';
+  initCustoms150Calculator();
+</script>

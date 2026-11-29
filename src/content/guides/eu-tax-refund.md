@@ -4,7 +4,7 @@ description: "프랑스 20%·이탈리아 22%·독일 19% 등 유럽 주요 국�
 category: "택스프리"
 publishedAt: 2026-11-29
 keywords: ["유럽 택스프리", "프랑스 20%", "이탈리아 22%", "파블로 키오스크"]
-relatedTools: ["duty-free"]
+relatedTools: ["japan-tax-refund", "duty-free-800"]
 faq:
   - q: "유럽 여러 나라를 여행할 때 택스프리 도장은 어디서 받나요?"
     a: "EU 회원국을 연속으로 이동할 때는 모든 국가에서 개별적으로 받는 것이 아니라, EU를 최종적으로 떠나는 마지막 출국 국가의 공항(또는 국경 세관)에서 한꺼번에 반출 확인을 받습니다."

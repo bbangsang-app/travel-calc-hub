@@ -1,0 +1,55 @@
+---
+type TabKey = 'japan-tax-refund' | 'duty-free-800' | 'customs-150';
+
+interface Props {
+  active: TabKey;
+}
+
+const { active } = Astro.props;
+
+const tabs: Array<{ key: TabKey; label: string; fullName: string; href: string }> = [
+  {
+    key: 'japan-tax-refund',
+    label: '택스프리',
+    fullName: '일본 택스프리 리펀드 계산기',
+    href: '/tools/japan-tax-refund/',
+  },
+  {
+    key: 'duty-free-800',
+    label: '면세 800',
+    fullName: '입국 휴대품 면세한도 800달러 계산기',
+    href: '/tools/duty-free-800/',
+  },
+  {
+    key: 'customs-150',
+    label: '직구 150',
+    fullName: '해외직구 목록통관 · 관부가세 계산기',
+    href: '/tools/customs-150/',
+  },
+];
+---
+
+<nav
+  aria-label="면세·직구·택스프리 계산기 선택"
+  class="mb-4 flex gap-1 rounded-2xl border border-border bg-surface p-1"
+>
+  {
+    tabs.map((t) => {
+      const isCurrent = t.key === active;
+      return (
+        <a
+          href={t.href}
+          aria-label={t.fullName}
+          aria-current={isCurrent ? 'page' : undefined}
+          class={`flex min-h-[44px] flex-1 items-center justify-center rounded-xl px-2 text-center text-[13px] font-semibold leading-tight transition-colors sm:text-sm ${
+            isCurrent
+              ? 'bg-primary text-white shadow-xs'
+              : 'text-sub hover:bg-bg hover:text-text'
+          }`}
+        >
+          {t.label}
+        </a>
+      );
+    })
+  }
+</nav>
