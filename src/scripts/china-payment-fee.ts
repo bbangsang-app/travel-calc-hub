@@ -332,7 +332,7 @@ export function initChinaPaymentCalculator(): void {
             <p class="mt-1.5 text-xl font-bold tabular-nums text-text">${formatTarget(opt.totalKrw)}</p>
             <p class="mt-1 text-[13px] text-sub">${isEn ? 'Fees' : '수수료'} ${formatTarget(opt.totalFeeKrw)} · ${savingsText}</p>
             <details class="mt-2 text-xs text-sub">
-              <summary class="cursor-pointer font-medium hover:text-primary">${isEn ? 'Fee breakdown' : '수수료 상세 보기'}</summary>
+              <summary class="flex min-h-[44px] cursor-pointer items-center font-medium hover:text-primary sm:min-h-0">${isEn ? 'Fee breakdown' : '수수료 상세 보기'}</summary>
               <p class="mt-1 pt-1">${isEn ? 'Base' : '원화 환산액'} ${formatTarget(opt.baseKrw)} / ${feeDetail}</p>
             </details>
           </li>`;

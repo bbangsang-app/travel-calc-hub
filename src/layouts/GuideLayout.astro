@@ -224,6 +224,11 @@ const linkedTools = relatedTools
     wrap.appendChild(hint);
     wrap.appendChild(table);
 
+    const tableLabel =
+      document.documentElement.lang === 'en' ? 'Table — scroll horizontally' : '표 — 좌우로 스크롤';
+    table.setAttribute('tabindex', '0');
+    table.setAttribute('aria-label', tableLabel);
+
     const checkOverflow = () => {
       const overflows = table.scrollWidth > table.clientWidth + 2;
       wrap.classList.toggle('is-scrollable', overflows);
