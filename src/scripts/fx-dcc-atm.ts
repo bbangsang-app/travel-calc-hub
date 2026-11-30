@@ -115,8 +115,12 @@ export function calculateFxDccAtm(input: FxDccAtmInput): FxDccAtmOutput {
       totalKrw: atmTotalKrw,
       feeKrw: atmTotalFeeKrw,
       badgeText: isEn
-        ? `${formatNumber(input.atmDeviceFeeLocal, 0, 'en')}${unit}/tx`
-        : `기기 ${formatNumber(input.atmDeviceFeeLocal, 0)}${unit}/회`,
+        ? input.atmDeviceFeeLocal > 0
+          ? `${formatNumber(input.atmDeviceFeeLocal, 0, 'en')}${unit}/tx`
+          : 'Operator fee: 0'
+        : input.atmDeviceFeeLocal > 0
+          ? `기기 ${formatNumber(input.atmDeviceFeeLocal, 0)}${unit}/회`
+          : '기기 수수료 0',
       badgeTone: atmEffectiveFeePercent > 2 ? 'warn' : 'neutral',
     },
     {
@@ -180,6 +184,13 @@ export function initFxDccAtmCalculator(): void {
   const cardsEl = document.getElementById('fx-cards');
   const tbodyEl = document.getElementById('fx-tbody');
 
+  const aeonBadgeEl = document.getElementById('fx-aeon-badge');
+  const atmPresetsEl = document.getElementById('fx-atm-presets');
+  const aeonNoteEl = document.getElementById('fx-aeon-note');
+  const genericNoteEl = document.getElementById('fx-atm-generic-note');
+  const atmDeviceFeeHelpEl = document.getElementById('fx-atm-device-fee-help');
+  const atmAmountHelpEl = document.getElementById('fx-atm-amount-help');
+
   const mobileLabelEl = document.getElementById('mobile-bar-label');
   const mobileValueEl = document.getElementById('mobile-bar-value');
 
@@ -209,6 +220,46 @@ export function initFxDccAtmCalculator(): void {
     atmIssuerFeeEl,
     cashSpreadEl,
   ];
+
+  const ATM_GENERIC_HELP = {
+    ko: {
+      device: '이용할 ATM의 기기 수수료(현지 통화). 무료 ATM이면 0',
+      amount: '현지 ATM 1회 한도는 기기마다 다릅니다',
+    },
+    en: {
+      device: 'Operator fee charged by your ATM (local currency); 0 for fee-free ATMs',
+      amount: 'Per-withdrawal limits vary by ATM operator',
+    },
+  } as const;
+
+  const syncAtmSettingsForCurrency = (currency: FxCurrencyCode) => {
+    const meta = FX_CURRENCIES[currency];
+    const isJpy = currency === 'JPY';
+    const lang = isEn ? 'en' : 'ko';
+
+    aeonBadgeEl?.classList.toggle('hidden', !isJpy);
+    atmPresetsEl?.classList.toggle('hidden', !isJpy);
+    aeonNoteEl?.classList.toggle('hidden', !isJpy);
+    genericNoteEl?.classList.toggle('hidden', isJpy);
+
+    if (atmDeviceFeeHelpEl) {
+      atmDeviceFeeHelpEl.textContent = isJpy
+        ? isEn
+          ? `AEON Bank ${AEON_ATM.feeJpy} JPY from ${AEON_ATM.since}`
+          : `${AEON_ATM.since}부터 이온은행 ${AEON_ATM.feeJpy}엔`
+        : ATM_GENERIC_HELP[lang].device;
+    }
+    if (atmAmountHelpEl) {
+      atmAmountHelpEl.textContent = isJpy
+        ? isEn
+          ? `AEON per-withdrawal limit: ${formatNumber(AEON_ATM.perWithdrawalLimitJpy, 0, 'en')} JPY`
+          : `이온은행 1회 한도 ${formatNumber(AEON_ATM.perWithdrawalLimitJpy, 0)}엔`
+        : ATM_GENERIC_HELP[lang].amount;
+    }
+
+    atmDeviceFeeEl.value = isJpy ? String(AEON_ATM.feeJpy) : '0';
+    atmAmountEl.value = String(isJpy ? AEON_ATM.perWithdrawalLimitJpy : meta.defaultAmount);
+  };
 
   const render = () => {
     const currency = (currencyEl.value || 'JPY') as FxCurrencyCode;
@@ -392,6 +443,7 @@ export function initFxDccAtmCalculator(): void {
       rateEl.value = String(meta.defaultRateKrw);
     }
     amountEl.value = String(meta.defaultAmount);
+    syncAtmSettingsForCurrency(cur);
     render();
   });
 
@@ -405,6 +457,7 @@ export function initFxDccAtmCalculator(): void {
 
   root.querySelectorAll<HTMLButtonElement>('[data-atm-fee-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if ((currencyEl.value as FxCurrencyCode) !== 'JPY') return;
       const v = btn.getAttribute('data-atm-fee-preset');
       if (v !== null) {
         atmDeviceFeeEl.value = v;
