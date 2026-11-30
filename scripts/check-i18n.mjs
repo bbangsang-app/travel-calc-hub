@@ -57,15 +57,8 @@ for (const file of htmlFiles) {
     }
   }
 
-  // 5. No Korean characters inside <main> of /en/ tools (3) and /en/ guides (3)
-  if (
-    rel.startsWith('en/tools/japan-tax-refund') ||
-    rel.startsWith('en/tools/china-payment-fee') ||
-    rel.startsWith('en/tools/fx-dcc-atm') ||
-    rel.startsWith('en/guides/japan-tax-refund') ||
-    rel.startsWith('en/guides/china-payment-fees') ||
-    rel.startsWith('en/guides/fx-dcc-atm-fees')
-  ) {
+  // 5. No Korean characters inside <main> of /en/ pages
+  if (rel.startsWith('en/')) {
     const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/);
     const mainHtml = mainMatch ? mainMatch[1] : html;
     if (/[가-힣]/.test(mainHtml)) {
