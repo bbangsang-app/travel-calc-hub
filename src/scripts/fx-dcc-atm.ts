@@ -363,7 +363,7 @@ export function initFxDccAtmCalculator(): void {
 
     const atmBasisNote = isEn
       ? `ATM withdrawal of ${atmAmountText} × ${atmCount} — ${sameBase ? 'the same amount as the card payment above, but withdrawal fees are included' : `a different amount from the ${amountText} payment above`}; excluded from the “lowest” comparison.`
-      : `ATM ${atmAmountText} 인출 × ${atmCount}회 — ${sameBase ? '결제 금액과 같은 금액이지만 인출 수수료가 포함돼' : `결제 금액 ${amountText}와 다른 인출 금액이라`} ‘최저’ 비교에서 제외됩니다.`;
+      : `ATM ${atmAmountText} 인출 × ${atmCount}회 — ${sameBase ? '결제 금액과 같은 금액이지만 인출 수수료가 포함돼' : `결제 금액 ${amountText} 대비 다른 인출 금액이라`} ‘최저’ 비교에서 제외됩니다.`;
 
     if (cardsEl) {
       cardsEl.innerHTML = out.methods
