@@ -237,7 +237,7 @@ export function initFxDccAtmCalculator(): void {
     const isJpy = currency === 'JPY';
     const lang = isEn ? 'en' : 'ko';
 
-    aeonBadgeEl?.classList.toggle('hidden', !isJpy);
+    if (aeonBadgeEl) aeonBadgeEl.style.display = isJpy ? '' : 'none';
     atmPresetsEl?.classList.toggle('hidden', !isJpy);
     aeonNoteEl?.classList.toggle('hidden', !isJpy);
     genericNoteEl?.classList.toggle('hidden', isJpy);
