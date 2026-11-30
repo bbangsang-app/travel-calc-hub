@@ -177,6 +177,7 @@ export function initFxDccAtmCalculator(): void {
   const bannerSubEl = document.getElementById('fx-banner-sub');
   const dccWarnEl = document.getElementById('fx-dcc-warn');
   const atmNoteEl = document.getElementById('fx-atm-note');
+  const cardsBasisEl = document.getElementById('fx-cards-basis');
   const cardsEl = document.getElementById('fx-cards');
   const tbodyEl = document.getElementById('fx-tbody');
 
@@ -230,6 +231,7 @@ export function initFxDccAtmCalculator(): void {
       }
       if (bannerEl) bannerEl.textContent = isEn ? 'Check your input' : '입력을 확인해 주세요';
       if (bannerSubEl) bannerSubEl.textContent = '—';
+      if (cardsBasisEl) cardsBasisEl.textContent = '';
       if (cardsEl) cardsEl.innerHTML = '';
       if (tbodyEl) tbodyEl.innerHTML = '';
       if (mobileLabelEl) mobileLabelEl.textContent = isEn ? 'FX · DCC · ATM' : '해외결제 · ATM';
@@ -298,6 +300,21 @@ export function initFxDccAtmCalculator(): void {
         : `ATM 실효 수수료율: ${formatPercent(out.atmEffectiveFeePercent, 2)}${autoTrips}${breakEvenText}`;
     }
 
+    const unitLabel = isEn ? ` ${currency}` : meta.unitLabel;
+    const amountText = `${formatNumber(amountLocal, 0, isEn ? 'en' : 'ko')}${unitLabel}`;
+    const atmAmountText = `${formatNumber(atmAmountLocal, 0, isEn ? 'en' : 'ko')}${unitLabel}`;
+    const sameBase = atmAmountLocal === amountLocal;
+
+    if (cardsBasisEl) {
+      cardsBasisEl.textContent = isEn
+        ? `Comparison basis: card payment of ${amountText} · ATM totals below use a separate withdrawal amount`
+        : `비교 기준: 결제 금액 ${amountText} · ATM은 별도 인출 금액 기준`;
+    }
+
+    const atmBasisNote = isEn
+      ? `ATM withdrawal of ${atmAmountText} × ${atmCount} — ${sameBase ? 'the same amount as the card payment above, but withdrawal fees are included' : `a different amount from the ${amountText} payment above`}; excluded from the “lowest” comparison.`
+      : `ATM ${atmAmountText} 인출 × ${atmCount}회 — ${sameBase ? '결제 금액과 같은 금액이지만 인출 수수료가 포함돼' : `결제 금액 ${amountText}와 다른 인출 금액이라`} ‘최저’ 비교에서 제외됩니다.`;
+
     if (cardsEl) {
       cardsEl.innerHTML = out.methods
         .map((m) => {
@@ -319,14 +336,24 @@ export function initFxDccAtmCalculator(): void {
               : isBest
                 ? '최저 총액'
                 : `최저 대비 +${formatTarget(m.diffFromBestKrw)}`;
+          const atmTotalLabel =
+            m.key === 'atm'
+              ? `<p class="mt-1 text-[11px] font-medium text-sub">${atmAmountText} ${isEn ? 'withdrawal' : '인출'} × ${atmCount}</p>`
+              : '';
+          const atmNote =
+            m.key === 'atm'
+              ? `<p class="mt-1.5 rounded-lg bg-surface px-2 py-1.5 text-[11px] font-medium leading-snug text-sub">${atmBasisNote}</p>`
+              : '';
 
           return `<li class="min-h-[72px] rounded-2xl border p-4 ${isBest ? 'border-emerald-300 bg-emerald-50/40' : 'border-border bg-bg'}">
             <div class="flex items-start justify-between gap-2">
               <span class="text-sm font-semibold text-text">${m.label}</span>
               <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${isBest ? (isEn ? 'Lowest' : '최저') : m.badgeText}</span>
             </div>
+            ${atmTotalLabel}
             <p class="mt-1.5 text-xl font-bold tabular-nums text-text">${formatTarget(m.totalKrw)}</p>
             <p class="mt-1 text-[13px] text-sub">${m.subLabel} · ${diffText}</p>
+            ${atmNote}
           </li>`;
         })
         .join('');
@@ -337,8 +364,8 @@ export function initFxDccAtmCalculator(): void {
         .map((m) => {
           const isBest = m.key === out.bestMethod.key;
           const diffText = isEn
-            ? m.key === 'atm' ? 'Withdrawal' : isBest ? 'Lowest' : `+${formatTarget(m.diffFromBestKrw)}`
-            : m.key === 'atm' ? '별도 인출 기준' : isBest ? '최저' : `+${formatTarget(m.diffFromBestKrw)}`;
+            ? m.key === 'atm' ? 'Separate withdrawal' : isBest ? 'Lowest' : `+${formatTarget(m.diffFromBestKrw)}`
+            : m.key === 'atm' ? '별도 인출 기준 · 최저 비교 제외' : isBest ? '최저' : `+${formatTarget(m.diffFromBestKrw)}`;
           return `<tr class="${isBest ? 'bg-primary-weak/40' : ''}">
             <td class="sticky left-0 ${isBest ? 'bg-blue-50' : 'bg-bg'} px-3 py-3 font-semibold text-text">${m.label}</td>
             <td class="px-3 py-3 tabular-nums text-sub">${m.subLabel}</td>
