@@ -1,5 +1,5 @@
 import { AEON_ATM, FX_CURRENCIES, type FxCurrencyCode } from '../data/atm-fees';
-import { formatKrw, formatNumber, formatPercent } from '../lib/format';
+import { formatKrw, formatNumber, formatPercent, formatUsdEn } from '../lib/format';
 
 export interface FxDccAtmInput {
   currency: FxCurrencyCode;
@@ -158,8 +158,7 @@ export function initFxDccAtmCalculator(): void {
   if (!root) return;
 
   const isEn = document.documentElement.lang === 'en';
-  const formatTarget = (val: number): string =>
-    isEn ? `$${formatNumber(val, 2, 'en')} USD` : formatKrw(val);
+  const formatTarget = (val: number): string => (isEn ? formatUsdEn(val) : formatKrw(val));
 
   const currencyEl = document.getElementById('fx-currency') as HTMLSelectElement | null;
   const amountEl = document.getElementById('fx-amount') as HTMLInputElement | null;

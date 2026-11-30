@@ -32,8 +32,8 @@ AEON Bank ATMs (found in Aeon Malls and Ministop stores) were long a favorite fo
 | Per-transaction cap | **50,000 JPY** | Withdrawing 100,000 JPY requires 2 trips = 1,760 JPY |
 
 Because 880 JPY is a flat per-withdrawal fee, small withdrawals carry punishing effective rates:
-- Withdrawing **10,000 JPY** (~$67 USD): `880 JPY` = **8.8%** fee.
-- Withdrawing **50,000 JPY** (~$333 USD): `880 JPY` = **1.76%** fee.
+- Withdrawing **10,000 JPY** (~$67): `880 JPY` = **8.8%** fee.
+- Withdrawing **50,000 JPY** (~$333): `880 JPY` = **1.76%** fee.
 
 If your currency exchange spread at home or an airport booth is **1.5%**, the break-even withdrawal size to beat cash exchange is `880 / 0.015 = 58,667 JPY`. Since AEON ATMs cap single withdrawals at 50,000 JPY, you cannot reach that break-even point in a single AEON transaction.
 
@@ -42,7 +42,7 @@ If your currency exchange spread at home or an airport booth is **1.5%**, the br
 When a card terminal or ATM asks whether you want to be billed in **your home currency (USD, EUR, KRW)** or **the local currency (JPY)**, always pick the **local currency**.
 
 - **Local currency**: Converted by Visa/Mastercard at near-interbank rates, plus your card's foreign transaction fee (0% on travel cards, ~1%–3% on standard cards).
-- **Home currency (DCC)**: Converted by the merchant's payment processor at a proprietary rate that typically embeds a **3%–8% markup**. For example, if a 10,000 JPY dinner (~$66.67 USD at 150 JPY/USD) is offered at **$71.00 USD** on the screen, you are paying an extra **$4.33 USD (+6.5%)** for nothing.
+- **Home currency (DCC)**: Converted by the merchant's payment processor at a proprietary rate that typically embeds a **3%–8% markup**. For example, if a 10,000 JPY dinner (~$66.67 at 150 JPY/USD) is offered at **$71.00** on the screen, you are paying an extra **$4.33 (+6.5%)** for nothing.
 
 ## 3. Card vs. ATM vs. Cash Exchange Strategy
 

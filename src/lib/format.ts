@@ -12,6 +12,13 @@ const decimalFormatterEn = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
+const usdFormatterEn = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export function formatKrw(amount: number, locale: Locale = 'ko'): string {
   const rounded = Math.round(amount);
   if (locale === 'en') {
@@ -27,9 +34,13 @@ export function formatCny(amount: number, locale: Locale = 'ko'): string {
   return `${decimalFormatterKo.format(amount)}위안`;
 }
 
+export function formatUsdEn(amount: number): string {
+  return usdFormatterEn.format(amount);
+}
+
 export function formatUsd(amount: number, locale: Locale = 'ko'): string {
   if (locale === 'en') {
-    return `$${decimalFormatterEn.format(amount)} USD`;
+    return usdFormatterEn.format(amount);
   }
   return `${decimalFormatterKo.format(amount)}달러`;
 }

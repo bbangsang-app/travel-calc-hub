@@ -60,7 +60,7 @@ export const CATEGORIES: CategoryMeta[] = [
     },
     longDescriptions: {
       ko: '해외직구는 발송 국가와 품목에 따라 목록통관 면세 한도가 달라지며, 한도를 단 1달러라도 초과하면 운송료와 보험료까지 합산된 금액에 관세와 부가세가 붙습니다.',
-      en: 'Korean residents importing goods online face a $150 USD de minimis limit ($200 USD from the US for eligible items). Exceeding the limit triggers duties and 10% VAT on the total value including shipping.',
+      en: 'Korean residents importing goods online face a $150 de minimis limit ($200 from the US for eligible items). Exceeding the limit triggers duties and 10% VAT on the total value including shipping.',
     },
   },
   {

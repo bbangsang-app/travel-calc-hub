@@ -22,12 +22,12 @@ Cash is rarely used in mainland China, and linking an international credit or de
 
 ## 1. The 200 CNY Threshold and 3% Fee Rule
 
-Both Alipay and WeChat Pay waive their international card service fee for small everyday purchases, but charge a flat 3% once a single payment crosses 200 CNY (around $28 USD):
+Both Alipay and WeChat Pay waive their international card service fee for small everyday purchases, but charge a flat 3% once a single payment crosses 200 CNY (around $28):
 
 - **200 CNY or less per transaction**: **0%** platform fee.
 - **Over 200 CNY per transaction**: **3%** platform fee applied to the **entire** transaction amount.
 
-For example, paying 200 CNY in a restaurant costs 0 CNY in platform fees. Paying 300 CNY (~$42 USD) triggers a 9 CNY (~$1.25 USD) platform fee. On top of that, your home card issuer may add its own foreign transaction fee (typically 0% on travel cards or 1%–3% on standard cards).
+For example, paying 200 CNY in a restaurant costs 0 CNY in platform fees. Paying 300 CNY (~$42) triggers a 9 CNY (~$1.25) platform fee. On top of that, your home card issuer may add its own foreign transaction fee (typically 0% on travel cards or 1%–3% on standard cards).
 
 | Purchase Amount | Platform Fee (Visa/Mastercard) | Total in CNY | Notes |
 | --- | --- | --- | --- |

@@ -63,11 +63,11 @@ The single most common mistake travelers make under the 2026 rules is checking t
 
 ## 4. Quick Example in JPY and USD
 
-Suppose you spend **30,000 JPY** (roughly $200 USD at 150 JPY/USD) on clothing at a Tokyo department store:
+Suppose you spend **30,000 JPY** (roughly $200 at 150 JPY/USD) on clothing at a Tokyo department store:
 
-- **Included consumption tax (10%)**: `2,727 JPY` (~$18.18 USD)
+- **Included consumption tax (10%)**: `2,727 JPY` (~$18.18)
 - **If store charges 0% fee**: Net refund is `2,727 JPY` (**9.09%** effective discount)
-- **If operator charges 1.55% of purchase price (`465 JPY`)**: Net refund is `2,262 JPY` (~$15.08 USD, **7.54%** effective discount)
+- **If operator charges 1.55% of purchase price (`465 JPY`)**: Net refund is `2,262 JPY` (~$15.08, **7.54%** effective discount)
 
 ## Frequently Asked Questions
 
