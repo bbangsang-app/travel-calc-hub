@@ -58,9 +58,9 @@ const breadcrumbs = [
             {Object.values(SOURCES).map((src) => (
               <li>
                 <a href={src.url} target="_blank" rel="noopener noreferrer nofollow">
-                  {src.label}
+                  {src.titleEn}
                 </a>{' '}
-                <span class="text-xs text-sub">({src.checkedAt})</span>
+                <span class="whitespace-nowrap text-xs text-sub">({src.checkedAt})</span>
               </li>
             ))}
           </ul>
@@ -87,7 +87,7 @@ const breadcrumbs = [
                 <a href={src.url} target="_blank" rel="noopener noreferrer nofollow">
                   {src.label}
                 </a>{' '}
-                <span class="text-xs text-sub">(확인일: {src.checkedAt})</span>
+                <span class="whitespace-nowrap text-xs text-sub">(확인일: {src.checkedAt})</span>
               </li>
             ))}
           </ul>
